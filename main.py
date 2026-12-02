@@ -1,58 +1,88 @@
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException # Estou importando a classe FastAPI da biblioteca que acabei de instalar.
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
-app = FastAPI() # Estou criando nossa aplicação. A variável app representa o backend do Pomponios Barber.
+from app import auth, routes
+from app.db import engine
 
-from pydantic import BaseModel, Field
+FRONTEND = Path(__file__).resolve().parent / "frontend"
+PRODUCTION = os.getenv("APP_ENV") == "production"
+ORIGIN = os.getenv("APP_ORIGIN", "http://127.0.0.1:8000").rstrip("/")
+if PRODUCTION and (urlsplit(ORIGIN).scheme != "https" or not urlsplit(ORIGIN).hostname):
+    raise RuntimeError("Configure APP_ORIGIN com o endereço HTTPS da aplicação.")
 
-@app.get("/")     # Aqui é definido uma rota ou seja: um endereço que o sistema disponibiliza para receber requesições
-                  # Get é o responsavel por solicitar informações ao servidor, e o / representa a pagina raiz da API
-def inicio():     # Aqui é  criada uma função python chamada inicio
-    return {"mensagem": "Bem-vindo ao Pomponios Barber!"} 
-
-# Essa função devolve um dicionário Python que o FastAPI transforma em uma resposta JSON.
-
-servicos = [
-    {"id": 1, "nome": "Corte", "preco": 25.00, "duracao": 40},
-    {"id": 2, "nome": "Sobrancelha", "preco": 5.00, "duracao": 5},
-    {"id": 3, "nome": "Bigode e cavanhaque", "preco": 5.00, "duracao": 5},
-    {"id": 4, "nome": "Barba completa", "preco": 10.00, "duracao": 7}
-]
-
-@app.get("/servicos")
-def listar_servicos():
-    return servicos
+app = FastAPI(title="Pomponios Barber", docs_url=None if PRODUCTION else "/docs",
+              redoc_url=None, openapi_url=None if PRODUCTION else "/openapi.json")
 
 
-@app.get("/servicos/{servico_id}")
-def buscar_servico(servico_id: int):
-    for servico in servicos:
-        if servico["id"] == servico_id:
-            return servico
+@app.middleware("http")
+async def security(request: Request, call_next):
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("origin") != ORIGIN:
+        response = JSONResponse({"detail": "Origem da operação não autorizada."}, status_code=403)
+    else:
+        response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.path != "/docs":
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' https:; object-src 'none'; "
+            "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        )
+    if PRODUCTION:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    if not request.url.path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
-    raise HTTPException(
-        status_code=404,
-        detail="Serviço não encontrado"
-    )
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request, error):
+    fields = [".".join(map(str, item["loc"][1:])) for item in error.errors()]
+    return JSONResponse({"detail": "Revise os campos informados.", "fields": fields}, status_code=422)
 
 
-class NovoServico(BaseModel):
-    nome: str
-    preco: float = Field(gt=0)
-    duracao: int = Field(gt=0)
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request, error):
+    return JSONResponse({"detail": "Banco de dados indisponível ou operação interrompida."}, status_code=503)
 
 
-@app.post("/servicos", status_code=201)
-def cadastrar_servico(novo_servico: NovoServico):
-    novo_id = max(servico["id"] for servico in servicos) + 1
+@app.get("/health/live")
+def live():
+    return {"status": "ok"}
 
-    servico = {
-        "id": novo_id,
-        "nome": novo_servico.nome,
-        "preco": novo_servico.preco,
-        "duracao": novo_servico.duracao
-    }
 
-    servicos.append(servico)
+@app.get("/health/ready")
+def ready():
+    try:
+        with engine().connect() as connection:
+            if connection.scalar(text("SELECT id FROM settings WHERE id = 1")):
+                return {"status": "ready"}
+    except (SQLAlchemyError, RuntimeError):
+        pass
+    return JSONResponse({"status": "unavailable"}, status_code=503)
 
-    return servico
+
+for router in (routes.catalog, auth.router, routes.customer, routes.manage):
+    app.include_router(router)
+
+app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
+
+
+@app.get("/privacidade", include_in_schema=False)
+def privacy():
+    return FileResponse(FRONTEND / "privacidade.html")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/conta", include_in_schema=False)
+@app.get("/painel", include_in_schema=False)
+def site():
+    return FileResponse(FRONTEND / "index.html")

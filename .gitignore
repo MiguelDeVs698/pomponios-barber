@@ -1,22 +1,14 @@
-
-# Ambiente virtual
 .venv/
 venv/
-
-# Arquivos temporários do Python
 __pycache__/
 *.py[cod]
-
-# Variáveis de ambiente e informações sensíveis
+.pytest_cache/
 .env
 .env.*
 !.env.example
-
-# Arquivos do editor e do sistema
-.vscode/
-.DS_Store
-Thumbs.db
-
-# Arquivos locais de banco de dados
+.local/
+*.sqlite*
 *.db
-*.sqlite3
+*.dump
+*.backup
+*.log
