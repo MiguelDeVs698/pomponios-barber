@@ -2,9 +2,13 @@
 
 ## Estado atual e próxima etapa
 
-O MVP está funcional localmente. A suíte completa da entrega passou com 30 testes, incluindo integração com PostgreSQL e o fluxo de agendamento e aprovação no navegador. Na etapa de testes manuais, o cadastro foi ajustado para aceitar WhatsApp com DDD, com ou sem +55. Após o ajuste, 19 testes unitários passaram e a validação foi conferida no servidor local.
+O redesign da Fase 2 aplica a identidade oficial em preto, branco, marfim e detalhes dourados ao site público, ao cadastro, à área do cliente e ao painel do barbeiro. A página usa as três fotografias e os dois vídeos da barbearia. Os originais foram preservados. Os retratos, a marca e as capas dos vídeos têm versões WebP para uso no site.
 
-A próxima etapa será o refinamento visual do site público, da área do cliente e do painel administrativo, após recebermos do proprietário as cores, a logo e as fotografias oficiais. Até lá, a aplicação usa a identidade tipográfica provisória.
+A numeração dos arquivos difere das descrições do briefing. O retrato frontal com a tesoura está em `barbeiro3.jpeg` e aparece na abertura. O retrato de braços cruzados está em `barbeiro2.jpeg` e aparece em “Conheça seu barbeiro”. O perfil com a tesoura está em `barbeiro1.jpeg` e aparece em “Cuidado no acabamento”. Os dois vídeos usam a extensão original `.mp4.mp4` e são carregados sob demanda.
+
+A validação final passou com 37 testes, incluindo PostgreSQL e Chrome. No navegador, foram conferidos o fluxo de cadastro e aprovação, a agenda administrativa sem filtro de status, as mídias e a largura da página pública de 360 a 1920 px.
+
+O backend, as APIs e as regras de agendamento do MVP continuam a fornecer serviços, horários, autenticação e reservas. A próxima etapa é a validação do visual pelo proprietário e a configuração dos contatos oficiais. O banco local ainda não tem número comercial de WhatsApp, perfil do Instagram ou texto de contato para exibição.
 
 ## WhatsApp Cloud API
 
