@@ -19,8 +19,7 @@ function nameAndContact(profile) {
   return [
     input("Nome completo", "name", "text", { value: profile?.name, autocomplete: "name", maxlength: 120 }),
     input("E-mail", "email", "email", { value: profile?.email, autocomplete: "email", maxlength: 254 }),
-    input("WhatsApp com código de país", "phone", "tel", { value: profile?.phone, autocomplete: "tel",
-      pattern: "[+][1-9][0-9]{7,14}" })
+    input("WhatsApp com DDD", "phone", "tel", { value: profile?.phone, autocomplete: "tel", maxlength: 33, placeholder: "(DDD) número" })
   ];
 }
 

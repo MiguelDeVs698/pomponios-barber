@@ -1,3 +1,4 @@
+import re
 from datetime import date, time
 from decimal import Decimal
 from typing import Literal
@@ -15,6 +16,23 @@ class Profile(Input):
     name: str = Field(min_length=3, max_length=120, pattern=r"^\S.*\s+\S.*$")
     email: EmailStr = Field(max_length=254)
     phone: str = Field(pattern=r"^\+[1-9][0-9]{7,14}$")
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def normalize_phone(cls, value):
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        if not re.fullmatch(r"\+?[0-9 ().-]{1,32}", value):
+            raise ValueError("Informe o DDD e o número do WhatsApp.")
+        digits = re.sub(r"[^0-9]", "", value)
+        if value.startswith("+"):
+            return "+" + digits
+        if len(digits) in (10, 11) and digits[0] != "0":
+            return "+55" + digits
+        if len(digits) in (12, 13) and digits.startswith("55"):
+            return "+" + digits
+        raise ValueError("Informe o DDD e o número do WhatsApp.")
 
     @field_validator("email")
     @classmethod

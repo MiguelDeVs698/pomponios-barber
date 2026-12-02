@@ -53,7 +53,7 @@ def test_mobile_booking_and_approval(request):
             expect(client.get_by_role("heading", name="Pomponios Barber")).to_be_visible()
             client.get_by_role("link", name="Agendar horário").click()
             client.get_by_label("Nome completo").fill("Cliente Navegador")
-            client.get_by_label("WhatsApp com código de país").fill("+5511000000003")
+            client.get_by_label("WhatsApp com DDD").fill("(11) 90000-0003")
             client.get_by_label("E-mail", exact=True).last.fill("browser@example.com")
             client.get_by_label("Senha (mínimo de 12 caracteres)", exact=True).fill(PASSWORD)
             client.get_by_role("button", name="Criar conta").click()

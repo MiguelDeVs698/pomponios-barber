@@ -84,7 +84,9 @@ export async function api(path, method = "GET", body) {
   if (response.status === 204) return;
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error(payload?.detail || "A operação não pôde ser concluída.");
+    const error = new Error(payload?.fields?.length === 1 && payload.fields[0] === "phone"
+      ? "Informe o DDD e o número do WhatsApp, com ou sem +55."
+      : payload?.detail || "A operação não pôde ser concluída.");
     error.status = response.status;
     throw error;
   }

@@ -65,3 +65,17 @@ def test_public_shell_and_security():
             assert response.status_code == 200
             assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
         assert client.post("/api/auth/login", headers={"Origin": "https://example.com"}).status_code == 403
+
+
+@pytest.mark.parametrize("phone", ["(83) 90000-0000", "83900000000", "5583900000000", "+55 (83) 90000-0000"])
+def test_profile_normalizes_brazilian_whatsapp(phone):
+    account = Account(name="Cliente Teste", email="cliente@example.com", phone=phone,
+                      password="longa o bastante")
+    assert account.phone == "+5583900000000"
+
+
+@pytest.mark.parametrize("phone", ["90000-0000", "83abc900000000", ""])
+def test_profile_rejects_invalid_whatsapp(phone):
+    with pytest.raises(ValidationError):
+        Account(name="Cliente Teste", email="cliente@example.com", phone=phone,
+                password="longa o bastante")
