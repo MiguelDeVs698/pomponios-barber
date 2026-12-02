@@ -1,5 +1,7 @@
 import { bookingCard, bookingForm } from "./booking.js";
-import { action, api, dateTime, el, form, input, select, statuses, weekdays } from "./ui.js";
+import { action, api, dateTime, el, form, input, sectionView, select, statuses, weekdays } from "./ui.js";
+
+let currentSection = "visao";
 
 const group = (name, ...content) => el("details", {}, el("summary", {}, name), content);
 const str = (data, name) => String(data.get(name) || "");
@@ -59,7 +61,7 @@ function blockControls(today, blocks, saved) {
       create.elements[name].closest("label").hidden = create.elements.whole.checked;
     }
   });
-  return group("Bloqueios e folgas", create, el("div", { class: "stack" },
+  return el("div", { class: "stack" }, el("div", { class: "card" }, create), el("div", { class: "stack" },
     blocks.length ? blocks.map(item => {
       const message = el("p", { role: "status" });
       const remove = action("Remover bloqueio", async () => {
@@ -119,23 +121,40 @@ export async function panel(shop, saved, notifications, detail) {
       throw error;
     }
   });
-  return el("div", { class: "stack" }, el("h1", {}, "Painel do barbeiro"), notifications, detail,
-    el("div", { class: "grid" }, Object.entries({
-      "Hoje": overview.today.length, "Pendentes": overview.pending.length,
-      "Confirmados hoje": overview.confirmed, "Cancelados hoje": overview.canceled,
-      "Concluídos hoje": overview.completed
-    }).map(([label, value]) => el("div", { class: "card" }, el("strong", {}, value), el("p", {}, label)))),
-    group("Solicitações pendentes", el("div", { class: "stack" }, list(overview.pending))),
-    group("Atendimentos do dia", el("div", { class: "stack" }, list(overview.today))),
-    group("Próximos atendimentos", el("div", { class: "stack" }, list(overview.upcoming))),
-    group("Agenda", filters, agendaRows),
-    group("Criar agendamento manual", bookingForm({
-      shop, services: services.filter(item => item.ativo), manual: true, saved
-    })),
-    group("Gerenciar serviços", el("div", { class: "stack" }, group("Novo serviço", serviceForm(null, saved)),
-      services.map(item => group(item.nome + (item.ativo ? "" : " (inativo)"), serviceForm(item, saved))))),
-    group("Horários de funcionamento", el("div", { class: "stack" },
-      shop.hours.map(hour => group(weekdays[hour.day], hoursForm(hour))))),
-    blockControls(shop.today, blocks, saved),
-    group("Configurações da barbearia", shopForm(shop, saved)));
+  filters.elements.status.required = false;
+  const rows = bookings => el("div", { class: "booking-grid" }, list(bookings));
+  const heading = title => el("h2", {}, title);
+  const manual = () => el("div", { class: "card" }, heading("Agendamento manual"),
+    bookingForm({ shop, services: services.filter(item => item.ativo), manual: true, saved }));
+  const workspace = sectionView("Painel administrativo", [
+    ["visao", "Visão geral", () => el("div", { class: "stack overview" }, heading("Visão geral"),
+      el("div", { class: "metrics" }, Object.entries({
+        "Atendimentos do dia": overview.today.length, "Solicitações pendentes": overview.pending.length,
+        "Confirmados hoje": overview.confirmed, "Concluídos hoje": overview.completed, "Cancelados hoje": overview.canceled
+      }).map(([label, value]) => el("div", { class: "card metric" }, el("span", {}, label), el("strong", {}, value)))),
+      el("div", { class: "actions quick-actions" },
+        [["Novo agendamento", "manual"], ["Ver solicitações pendentes", "pendentes"], ["Bloquear horário", "bloqueios"],
+          ["Gerenciar serviços", "servicos"], ["Alterar expediente", "horarios"]]
+          .map(([label, key]) => action(label, () => workspace.show(key, true)))),
+      heading("Próximos atendimentos"), rows(overview.upcoming))],
+    ["agenda", "Agenda", () => el("div", { class: "stack" }, heading("Agenda"),
+      el("div", { class: "card agenda-filters" }, filters), agendaRows)],
+    ["pendentes", "Solicitações pendentes", () => el("div", { class: "stack" }, heading("Solicitações pendentes"), rows(overview.pending))],
+    ["atendimentos", "Atendimentos", () => el("div", { class: "stack" }, heading("Atendimentos do dia"), rows(overview.today),
+      heading("Próximos atendimentos"), rows(overview.upcoming))],
+    ["manual", "Agendamento manual", manual],
+    ["servicos", "Serviços", () => el("div", { class: "stack" }, heading("Serviços"),
+      group("Novo serviço", serviceForm(null, saved)),
+      services.map(item => group(item.nome + (item.ativo ? "" : " (inativo)"), serviceForm(item, saved))))],
+    ["horarios", "Horários de funcionamento", () => el("div", { class: "stack" }, heading("Horários de funcionamento"),
+      shop.hours.map(hour => group(weekdays[hour.day], hoursForm(hour))))],
+    ["bloqueios", "Bloqueios e folgas", () => el("div", { class: "stack" }, heading("Bloqueios e folgas"),
+      blockControls(shop.today, blocks, saved))],
+    ["configuracoes", "Configurações", () => el("div", { class: "card" }, heading("Configurações da barbearia"),
+      shopForm(shop, saved))]
+  ], currentSection, id => { currentSection = id; }, { compact: true });
+  workspace.node.classList.add("admin-layout");
+  return el("div", { class: "wrap workspace stack" },
+    el("div", { class: "workspace-top" }, el("h1", {}, "Painel do barbeiro"), notifications),
+    detail, workspace.node);
 }

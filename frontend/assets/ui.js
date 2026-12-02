@@ -93,6 +93,39 @@ export async function api(path, method = "GET", body) {
   return payload;
 }
 
+export function sectionView(label, views, initial, onSelect, { compact = false } = {}) {
+  const content = el("section", { class: "section-content", tabindex: -1, "aria-label": label });
+  const navigation = el("nav", { class: "section-nav", "aria-label": label });
+  const picker = compact ? select("Seção do painel", "section", views.map(([key, title]) => [key, title])) : null;
+  picker?.classList.add("section-picker");
+  const selection = picker?.querySelector("select");
+  selection?.addEventListener("change", () => show(selection.value));
+  const mounted = new Map();
+  const buttons = new Map();
+  let active;
+  function show(id, focus = false) {
+    const view = views.find(([key]) => key === id);
+    if (!view) return;
+    if (active !== id) {
+      active = id;
+      if (selection) selection.value = id;
+      for (const [key, control] of buttons) control.setAttribute("aria-pressed", key === id);
+      if (!mounted.has(id)) mounted.set(id, view[2]());
+      content.replaceChildren(mounted.get(id));
+      onSelect(id);
+    }
+    if (focus) content.focus({ preventScroll: true });
+  }
+  for (const [id, caption] of views) {
+    const control = button(caption, { class: "secondary" });
+    control.addEventListener("click", () => show(id));
+    buttons.set(id, control);
+    navigation.append(control);
+  }
+  show(initial);
+  return { node: el("div", { class: "section-layout" }, navigation, picker, content), show };
+}
+
 export function plusDays(day, count) {
   const date = new Date(day + "T12:00:00Z");
   date.setUTCDate(date.getUTCDate() + count);

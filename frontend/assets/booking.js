@@ -4,13 +4,15 @@ import { action, api, button, clockTime, dateTime, el, form, input, link, money,
 export function bookingForm({ shop, services, original, manual, saved }) {
   const today = shop.today;
   const message = el("p", { role: "status" });
-  const slots = el("fieldset", { hidden: true });
-  const review = el("p", { role: "status" });
+  const slots = el("fieldset", { class: "booking-slots", hidden: true });
+  const review = el("p", { role: "status", class: "booking-review" });
+  const approval = el("p", { class: "booking-approval", hidden: true }, "O barbeiro precisa aprovar sua solicitação.");
+  const stage = el("h3", { class: "booking-step", hidden: true }, "4. Confira o resumo");
   const confirm = button("Enviar solicitação", { hidden: true });
-  const choices = services && el("fieldset", {}, el("legend", {}, "Serviços"),
+  const choices = services && el("fieldset", {}, el("legend", {}, manual ? "Serviços" : "1. Selecione os serviços"),
     services.map(item => input(item.nome + " · " + money(item.preco) + " · " + item.duracao + " min",
       "service_ids", "checkbox", { value: item.id })));
-  const date = input("Data", "day", "date", { min: manual ? today : plusDays(today, 1),
+  const date = input(manual || original ? "Data" : "2. Escolha a data", "day", "date", { min: manual ? today : plusDays(today, 1),
     max: manual ? null : plusDays(today, 14) });
   const localTime = manual && input("Horário", "start", "time");
   const customerSearch = manual && input("Busque o cliente pelo nome", "query", "search",
@@ -41,7 +43,7 @@ export function bookingForm({ shop, services, original, manual, saved }) {
       if (attempt !== revision) return;
       message.textContent = money(payload.total) + " · " + payload.duration + " min";
       slots.hidden = !payload.slots.length;
-      slots.replaceChildren(el("legend", {}, "Horários disponíveis"),
+      slots.replaceChildren(el("legend", {}, original ? "Horários disponíveis" : "3. Escolha um horário disponível"),
         ...payload.slots.map(start => action(start, () => {
           selectedSlot = { day, start, ...(original ? {} : { service_ids: ids }) };
           const [hour, minute] = start.split(":").map(Number);
@@ -51,6 +53,8 @@ export function bookingForm({ shop, services, original, manual, saved }) {
             : services.filter(item => ids.includes(item.id)).map(item => item.nome);
           review.textContent = names.join(", ") + " · " + day.split("-").reverse().join("/") +
             " · " + start + "–" + endTime + " · " + money(payload.total) + " · " + payload.duration + " min";
+          stage.hidden = Boolean(original);
+          approval.hidden = false;
           confirm.hidden = false;
           confirm.focus();
         })));
@@ -69,6 +73,8 @@ export function bookingForm({ shop, services, original, manual, saved }) {
     selectedSlot = null;
     slots.hidden = true;
     confirm.hidden = true;
+    stage.hidden = true;
+    approval.hidden = true;
     review.textContent = "";
     updateEstimate();
   });
@@ -114,7 +120,7 @@ export function bookingForm({ shop, services, original, manual, saved }) {
       confirm.disabled = false;
     }
   });
-  return el("div", { class: "stack measure" }, loader, slots, review, confirm);
+  return el("div", { class: "stack measure" }, loader, slots, stage, review, approval, confirm);
 }
 
 const adminActions = {
@@ -130,8 +136,8 @@ export function bookingCard(row, { admin, shop, saved, pendingOriginals = new Se
     : upcoming && ["pendente", "confirmado"].includes(row.status) ? [["cancelado", "Cancelar"]] : [];
   const message = el("p", { role: "status" });
   const controls = el("div", { class: "actions" });
-  const section = el("article", { class: "card" },
-    el("h3", {}, "#" + row.id + " · " + statuses[row.status]),
+  const section = el("article", { class: "card reservation" },
+    el("h3", {}, "#" + row.id + " · ", el("span", { class: "status status-" + row.status }, statuses[row.status])),
     el("p", {}, dateTime(row.starts) + "–" + clockTime(row.ends) + " · " + row.duration + " min"),
     el("p", {}, row.items.map(item => item.name).join(", ") + " · " + money(row.total)),
     row.previous_id && link("Horário original #" + row.previous_id,

@@ -3,23 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#181612">
+  <meta name="theme-color" content="#101010">
   <meta name="description" content="Serviços e agendamentos do Pomponios Barber em João Pessoa.">
   <title>Pomponios Barber</title>
+  <link rel="icon" href="/assets/images/marca.webp" type="image/webp">
   <link rel="stylesheet" href="/assets/site.css">
   <script type="module" src="/assets/site.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir para o conteúdo</a>
   <header class="top">
-    <div class="wrap bar"><a class="brand" href="/" id="brand">Pomponios<span>Barber</span></a>
-    <nav aria-label="Navegação principal" id="nav"><a href="/#servicos">Serviços</a><a href="/conta">Minha conta</a></nav></div>
+    <div class="wrap bar">
+      <a class="brand" href="/" id="brand"><img src="/assets/images/marca.webp" alt="Pomponios Barber" width="96" height="96" class="brand-mark"></a>
+      <button id="menu" class="secondary menu-toggle" type="button" aria-controls="nav" aria-expanded="false" hidden>Menu</button>
+      <nav aria-label="Navegação principal" id="nav"></nav>
+    </div>
   </header>
-  <main id="main" class="wrap">
-    <p role="status" id="feedback" hidden></p>
-    <div id="app"><p>Carregando…</p></div>
+  <main id="main">
+    <p role="status" class="wrap" id="feedback" hidden></p>
+    <div id="app"><p class="wrap">Carregando…</p></div>
     <noscript>Ative o JavaScript para acessar os agendamentos.</noscript>
   </main>
-  <footer class="wrap footer"><span>Pomponios Barber · João Pessoa, PB</span><a href="/privacidade">Privacidade</a></footer>
+  <footer class="wrap footer" id="footer"><a href="/privacidade">Privacidade</a></footer>
 </body>
 </html>
