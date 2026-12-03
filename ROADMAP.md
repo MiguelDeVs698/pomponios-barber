@@ -16,21 +16,23 @@ Legenda de status:
 | Regras de reserva, aprovação, cancelamento e reagendamento | 📋 Documentadas em [BUSINESS_RULES.md](BUSINESS_RULES.md) |
 | Notificações internas e links `wa.me` com mensagem preenchida | 📋 Relatado |
 | Redesign da Fase 2 (site, conta, painel) | 📋 Relatado, commit `001c55c` |
-| Suíte de testes (37 segundo o Codex, 30 no [TEST_REPORT.md](TEST_REPORT.md)) | 📋 Divergente, revalidar |
+| Suíte de testes: 37 aprovados, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)) | ✅ 03/12/2026 |
+| Restrições do banco (sobreposição, status, expediente) testadas em restauração isolada | ✅ 03/12/2026 |
 | Documentação permanente (`CLAUDE.md`, `PROJECT_CONTEXT.md`, este roadmap) | ✅ 03/12/2026 |
+| Migração para `C:\dev\pomponios-barber` (fases 0 a 3) | ✅ 03/12/2026, ver seção 6 |
 
 ## 2. Pendências em ordem de prioridade
 
 | # | Item | Critério de conclusão |
 |---|---|---|
 | 1 | ✅ Verificar a visibilidade do repositório no GitHub | Concluído em 03/12/2026: o desenvolvedor tornou o repositório privado. O histórico já enviado pode ter sido visto enquanto estava público |
-| 2 | ⏳ Revalidar os testes | Suíte completa, incluindo navegador, executada pelo Claude Code. Resultado real e aviso do Starlette registrados no TEST_REPORT |
+| 2 | ✅ Revalidar os testes | Concluído em 03/12/2026: 37 aprovados, aviso do Starlette registrado no TEST_REPORT |
 | 3 | ⏳ Validar o redesign por completo | Cadastro, agendamento, aprovação, recusa, cancelamento, reagendamento e notificações conferidos no navegador, sem erros no console |
 | 4 | ⏳ Validação mobile | Fluxos principais usáveis em 320, 360, 390 e 430 px, sem rolagem horizontal |
 | 5 | ⏳ Auditoria de acessibilidade | Revisão WCAG 2.2 AA (teclado, contraste, leitores de tela) com violações corrigidas ou registradas |
 | 6 | ⏳ Auditoria de segurança e LGPD | Revisão de autenticação, autorização, entradas, cabeçalhos, segredos, logs e dados pessoais. Política de privacidade coerente com a prática |
-| 7 | ⏳ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Plano aprovado. Banco PostgreSQL com backup e restauração testados antes. Git, `.env` e `.venv` funcionando no novo local. Suíte passando |
-| 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da migração e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
+| 7 | ✅ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Concluída em 03/12/2026 (fases 0 a 3). A Fase 4 é um período de observação, ver seção 6 |
+| 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da Fase 4 e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
 | 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |
 | 10 | ⏳ Recuperação de senha | Ver a seção 4. Provedor de e-mail escolhido e fluxo com token de uso único testado |
 | 11 | ⏳ Backups e teste de restauração | Backup automático externo e uma restauração completa testada e documentada em [DEPLOYMENT.md](DEPLOYMENT.md) |
@@ -81,3 +83,17 @@ Requisitos levantados para avaliar após o piloto: validade de um mês, uso inic
 - Relatórios financeiros.
 - Programa de fidelidade.
 - Múltiplos profissionais.
+
+## 6. Migração para fora do OneDrive (03/12/2026)
+
+| Fase | Resultado |
+|---|---|
+| 0. Preparação | ✅ O banco estava desligado de forma abrupta. Recuperação automática limpa, com cópia bruta dos dados feita antes |
+| 1. Backups | ✅ Git bundle, `pg_dump` (restaurado e validado 2 vezes), globais e cópia integral da pasta (45.569 arquivos, hash idêntico) |
+| 2. Cópia para `C:\dev` | ✅ 40.031 arquivos com hash idêntico, sem `.venv` e `.pytest_cache`. Acesso restrito ao usuário, ao SYSTEM e aos administradores |
+| 3. Validação | ✅ `.venv` recriado, banco ligado a partir de `C:\dev`, migração `0001 (head)`, contagens iguais ao backup, 37 testes aprovados, sistema respondendo |
+| 4. Observação | ⏳ Até pelo menos 10/12/2026 |
+
+**Fase 4 (observação):** o desenvolvimento continua somente em `C:\dev\pomponios-barber`. Não usar a pasta do OneDrive para rodar o sistema, para evitar dois bancos divergentes. Preservar a pasta original no OneDrive e os backups em `%USERPROFILE%\Backups\pomponios-barber\20261203` por no mínimo 7 dias. Ao final, decidir com autorização sobre o arquivamento ou a remoção do original e sobre a limpeza de `.local/` (item 8).
+
+Observação: o `.pytest_cache` da pasta original não pode ser lido pelo usuário do Windows (provavelmente criado no ambiente isolado do Codex). Ele não tem dados do projeto e não foi copiado.

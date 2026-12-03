@@ -67,6 +67,28 @@ Abra sempre o endereço definido em `APP_ORIGIN`. Para testar métodos de escrit
 
 A suíte usa o PostgreSQL configurado em `TEST_DATABASE_URL`. Sem essa variável, os testes de integração são pulados. Consulte [TEST_REPORT.md](TEST_REPORT.md) para teste no navegador e resultados.
 
+## Operação diária (PostgreSQL portátil em `.local`)
+
+A instalação atual em `C:\dev\pomponios-barber` usa o PostgreSQL portátil de `.local\pgsql`, com dados em `.local\manual-postgres`, na porta 55434. Depois de reiniciar o computador, rode no PowerShell a partir da raiz do projeto:
+
+```powershell
+# 1. Ligar o banco
+.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres -l .local\manual-postgres.log -o "-h 127.0.0.1 -p 55434" -w start
+
+# 2. Ligar o site (deixe o terminal aberto; Ctrl+C encerra)
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Para desligar, encerre o site com Ctrl+C e depois desligue o banco:
+
+```powershell
+.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres -m fast -w stop
+```
+
+Para conferir o estado: `.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres status`.
+
+**Desligue sempre o banco antes de desligar ou reiniciar o Windows.** Um desligamento abrupto obriga o PostgreSQL a fazer uma recuperação automática na próxima vez que for ligado. Nunca apague o `postmaster.pid` manualmente.
+
 ## Manutenção e publicação
 
 - [Arquitetura e diagrama do banco](ARCHITECTURE.md)

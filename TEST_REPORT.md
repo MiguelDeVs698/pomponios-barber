@@ -1,8 +1,19 @@
 # Relatório de testes
 
-Validação executada em 2 de dezembro de 2026, no Windows, com Python 3.14, PostgreSQL 18.6, FastAPI 0.165.0 e SQLAlchemy 2.0.58.
+## Revalidação de 3 de dezembro de 2026 (Claude Code, após migração para `C:\dev`)
 
-## Resultado
+Ambiente: Windows 11, Python 3.14.10, PostgreSQL 18.6 (portátil, `.local\pgsql`), FastAPI 0.165.1, Starlette 1.10.0, SQLAlchemy 2.0.58, psycopg 3.3.9, pytest 9.2.0, Playwright 1.65.3 com o Chrome instalado (`BROWSER_EXECUTABLE`).
+
+**37 testes passaram, 0 pulados, em 19,01 s**, incluindo integração PostgreSQL e o fluxo no Chrome (`RUN_BROWSER_TEST=1`). Isso confirma o número relatado pelo Codex. O registro de 30 testes abaixo é anterior ao redesign.
+
+- **Isolamento:** `TEST_DATABASE_URL` e `DATABASE_URL` apontaram, só no processo de teste, para um PostgreSQL temporário na porta 55499, criado e desligado ao final. O banco real (porta 55434) manteve as mesmas contagens antes e depois.
+- **Aviso:** `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead`. Afeta apenas o TestClient e não quebra nada hoje.
+- **Fumaça manual:** com o servidor em `127.0.0.1:8000`, `/health/ready`, `/`, `/conta`, `/painel`, `/privacidade`, CSS, JS e imagens retornaram 200, sem erros no log.
+- **Backup:** o `pg_dump` do banco real foi restaurado duas vezes em um cluster isolado, com contagens e estrutura idênticas. Testes funcionais confirmaram as restrições `bookings_no_overlap`, `bookings_status_check` e `hours_check`.
+
+## Validação anterior (2 de dezembro de 2026, Codex)
+
+Executada no Windows com Python 3.14, PostgreSQL 18.6, FastAPI 0.165.0 e SQLAlchemy 2.0.58.
 
 **30 testes passaram**, sendo 12 unitários e de HTTP básico, 17 de integração no PostgreSQL e um fluxo ponta a ponta no Chrome com Playwright. A execução completa levou 15,85 segundos. No teste de concorrência, uma requisição criou a reserva e a outra recebeu HTTP 409. A tentativa de sobreposição direta no banco foi rejeitada pela restrição GiST.
 

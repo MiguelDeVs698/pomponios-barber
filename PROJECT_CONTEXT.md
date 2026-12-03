@@ -38,7 +38,10 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 
 ## Estado atual (03/12/2026)
 
-### Verificado pelo Claude Code (leitura direcionada, sem executar testes)
+### Verificado pelo Claude Code
+- Projeto em `C:\dev\pomponios-barber` desde 03/12/2026 (migração na seção 6 do [ROADMAP.md](ROADMAP.md)). A pasta antiga no OneDrive não deve ser usada.
+- **37 testes aprovados**, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)). Permanece o aviso de depreciação do Starlette (TestClient com httpx).
+- Restrições de sobreposição, status e expediente testadas funcionalmente em uma restauração isolada.
 - Stack conforme `requirements.txt`: FastAPI, SQLAlchemy, Alembic, psycopg 3 e Argon2.
 - A migração inicial cria a restrição GiST que impede reservas ativas sobrepostas.
 - `app/db.py` usa um lock consultivo do PostgreSQL para serializar a disponibilidade.
@@ -47,9 +50,7 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 - Git limpo na `main` antes desta documentação.
 
 ### Relatado anteriormente (não reverificado)
-- O Codex relatou **37 testes** aprovados, incluindo PostgreSQL e Chrome, além de validação visual de 320 a 1920 px.
-- **Divergência:** o [TEST_REPORT.md](TEST_REPORT.md), de 02/12/2026, registra **30 testes**. É preciso revalidar.
-- Aviso de depreciação do adaptador HTTPX no Starlette (TestClient).
+- Validação visual de 320 a 1920 px feita pelo Codex.
 - Expediente das 9h às 21h e janela de D+1 a D+14, conforme [BUSINESS_RULES.md](BUSINESS_RULES.md). O código ainda não foi conferido.
 
 ### Ausente ou pendente
@@ -57,7 +58,7 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 - Contatos oficiais (WhatsApp comercial e Instagram) não configurados no banco local.
 - Nenhuma auditoria formal de acessibilidade, de segurança ou de LGPD.
 - Não publicado. Sem hospedagem, domínio ou backups externos.
-- O projeto está dentro do OneDrive, com dados do PostgreSQL em `.local/` (risco de sincronização).
+- Fase 4 da migração em observação até pelo menos 10/12/2026. Original no OneDrive e backups preservados.
 
 ### Confirmado pelo desenvolvedor
 - O repositório GitHub foi tornado **privado** em 03/12/2026. O Claude Code não verificou isso diretamente, porque o `gh` não está instalado.

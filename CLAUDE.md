@@ -19,7 +19,9 @@ FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL · HTML/CSS/JS sem framework ·
 | Migrações | `.\.venv\Scripts\python.exe -m alembic upgrade head` |
 | Servidor local | `.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000` |
 
-Instalação completa: [README.md](README.md).
+Instalação completa e como ligar/desligar o banco e o site: [README.md](README.md) (seção "Operação diária").
+Diretório de trabalho: **somente `C:\dev\pomponios-barber`**. A pasta antiga no OneDrive não deve ser usada.
+Testes: use um banco isolado em `TEST_DATABASE_URL` e também em `DATABASE_URL` no processo de teste, nunca o banco real (porta 55434).
 
 ## Aprovação manual obrigatória
 - Nada de commit, push, deploy ou contratação de serviço pago sem autorização explícita.
