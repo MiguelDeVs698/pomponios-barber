@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import { el, link, money, weekdays } from "./ui.js";
 
 const images = "/assets/images/";
@@ -20,16 +21,20 @@ function portrait(file, alt, priority = false) {
 function contact(shop) {
   const external = { target: "_blank", rel: "noopener noreferrer" };
   return [
-    shop?.whatsapp_link && link("WhatsApp", shop.whatsapp_link, external),
-    shop?.instagram && link("Instagram", "https://www.instagram.com/" + shop.instagram + "/", external)
+    shop?.whatsapp_link && link([icon("message"), "WhatsApp"], shop.whatsapp_link, external),
+    shop?.instagram && link([icon("camera"), "Instagram"], "https://www.instagram.com/" + shop.instagram + "/", external)
   ];
 }
 
 export function footer(shop) {
   return [
-    el("div", { class: "footer-brand" }, link(mark(shop), "/"), el("p", {}, shop?.contact || "João Pessoa, Paraíba")),
+    el("div", { class: "footer-brand" }, link(mark(shop), "/"),
+      el("div", {}, el("strong", {}, shop?.name || "Pomponios Barber"), el("p", {}, "João Pessoa, Paraíba"))),
     el("nav", { "aria-label": "Links do rodapé" },
-      publicNav.map(([label, href]) => link(label, href)), contact(shop), link("Privacidade", "/privacidade"))
+      publicNav.map(([label, href]) => link(label, href))),
+    el("div", { class: "footer-contact" }, shop?.contact && el("p", {}, shop.contact),
+      el("div", { class: "actions" }, contact(shop)), link("Política de privacidade", "/privacidade")),
+    el("small", { class: "footer-legal" }, "© " + new Date().getFullYear() + " " + (shop?.name || "Pomponios Barber"))
   ];
 }
 
@@ -48,11 +53,11 @@ function catalog(services) {
         el("p", {}, "Escolha os serviços e encontre um horário disponível.")),
       services.length ? el("div", { class: "service-grid" }, services.map(item =>
         el("article", { class: "service-card" },
-          el("span", { class: "service-symbol", "aria-hidden": "true" }, "✂"),
+          el("span", { class: "service-symbol" }, icon("cut")),
           el("h3", {}, item.nome),
           el("div", { class: "service-meta" }, el("strong", {}, money(item.preco)),
             el("span", {}, item.duracao + " min")),
-          link("Agendar " + item.nome.toLowerCase(), booking, { class: "service-link" }))))
+          link(["Agendar " + item.nome.toLowerCase(), icon("arrow")], booking, { class: "service-link" }))))
         : el("p", {}, "Nenhum serviço disponível.")));
 }
 
@@ -63,14 +68,15 @@ export function home(shop, services) {
         el("p", { class: "eyebrow" }, "João Pessoa, Paraíba"),
         el("h1", {}, "Estilo em", el("br"), el("em", {}, "cada detalhe.")),
         el("p", { class: "hero-lede" }, "Corte, barba e atendimento personalizado em João Pessoa."),
-        link("Agendar meu horário", booking, { class: "button" })),
+        link(["Agendar meu horário", icon("arrow")], booking, { class: "button" })),
       el("div", { class: "hero-portrait" }, portrait("barbeiro3", "Barbeiro de frente, com uma tesoura em frente ao rosto", true))),
     catalog(services),
     el("section", { id: "sobre", class: "wrap public-section about-section" },
       el("div", { class: "about-primary" },
         portrait("barbeiro2", "Barbeiro de braços cruzados"),
         el("div", {}, el("h2", {}, "Conheça seu barbeiro"),
-          el("p", {}, "Na Pomponios Barber, você escolhe os serviços e reserva um horário para cuidar do cabelo e da barba."))),
+          el("p", {}, "Na Pomponios Barber, você escolhe os serviços e reserva um horário para cuidar do cabelo e da barba."),
+          link("Consultar horários", booking, { class: "button secondary" }))),
       el("div", { class: "about-secondary" },
         el("div", {}, el("h3", {}, "Cuidado no acabamento"),
           el("p", {}, "Do corte à finalização da barba, cada serviço tem seu tempo reservado na agenda.")),

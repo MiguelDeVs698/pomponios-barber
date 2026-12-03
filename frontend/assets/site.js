@@ -1,7 +1,8 @@
+import { icon } from "./icons.js";
 import { footer, home, mark, publicNav } from "./public.js";
 import { panel } from "./admin.js";
 import { bookingCard, bookingForm } from "./booking.js";
-import { action, api, dateTime, el, form, input, link, sectionView, statuses } from "./ui.js";
+import { action, api, dateTime, el, button, emptyState, form, input, link, sectionView, select, statuses } from "./ui.js";
 
 const app = document.querySelector("#app");
 const feedback = document.querySelector("#feedback");
@@ -10,10 +11,25 @@ const brand = document.querySelector("#brand");
 const page = location.pathname;
 const menu = document.querySelector("#menu");
 menu.hidden = false;
+menu.replaceChildren(icon("menu"), "Menu");
+document.querySelector(".top").addEventListener("keydown", event => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    menu.setAttribute("aria-expanded", "false");
+    menu.focus();
+  }
+});
 menu.addEventListener("click", () => menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true"));
 nav.addEventListener("click", event => {
   if (event.target.closest("a")) menu.setAttribute("aria-expanded", "false");
 });
+function highlightNavigation() {
+  const current = page + (page === "/" ? location.hash : "");
+  for (const item of nav.querySelectorAll("a")) {
+    if (item.getAttribute("href") === current) item.setAttribute("aria-current", location.hash ? "location" : "page");
+    else item.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", highlightNavigation);
 let accountSection = "reservas";
 const query = new URLSearchParams(location.search);
 let refreshTimer;
@@ -23,19 +39,47 @@ function notice(text) {
   feedback.textContent = text || "";
 }
 
+function formatBrazilianPhone(value) {
+  if (!/^\+?[\d ().-]+$/.test(value.trim())) return value;
+  const digits = value.replace(/\D/g, "");
+  const withCountry = digits.startsWith("55") &&
+    (value.trim().startsWith("+") || [12, 13].includes(digits.length));
+  if (value.trim().startsWith("+") && !withCountry) return value;
+  const local = withCountry ? digits.slice(2) : digits;
+  if (![10, 11].includes(local.length)) return value;
+  return (withCountry ? "+55 " : "") + "(" + local.slice(0, 2) + ") " +
+    local.slice(2, -4) + "-" + local.slice(-4);
+}
+
 function nameAndContact(profile) {
+  const phone = input("WhatsApp com DDD", "phone", "tel", {
+    value: formatBrazilianPhone(profile?.phone || ""), autocomplete: "tel", inputmode: "tel",
+    maxlength: 33, placeholder: "(DDD) número"
+  });
+  const control = phone.querySelector("input");
+  control.addEventListener("blur", () => { control.value = formatBrazilianPhone(control.value); });
   return [
     input("Nome completo", "name", "text", { value: profile?.name, autocomplete: "name", maxlength: 120 }),
     input("E-mail", "email", "email", { value: profile?.email, autocomplete: "email", maxlength: 254 }),
-    input("WhatsApp com DDD", "phone", "tel", { value: profile?.phone, autocomplete: "tel", maxlength: 33, placeholder: "(DDD) número" })
+    phone
   ];
 }
 
 function passwordInput(label = "Senha", name = "password", isNew = false) {
-  return input(label, name, "password", {
-    autocomplete: isNew ? "new-password" : "current-password", minlength: isNew ? 12 : 1,
-    maxlength: 128
+  const field = input(label, name, "password", {
+    autocomplete: isNew ? "new-password" : "current-password", minlength: isNew ? 12 : 1, maxlength: 128
   });
+  const control = field.querySelector("input");
+  const toggle = action("Mostrar", () => {
+    const reveal = control.type === "password";
+    control.type = reveal ? "text" : "password";
+    toggle.textContent = reveal ? "Ocultar" : "Mostrar";
+    toggle.setAttribute("aria-label", (reveal ? "Ocultar " : "Mostrar ") + label.toLowerCase());
+  });
+  toggle.setAttribute("aria-label", "Mostrar " + label.toLowerCase());
+  const hint = isNew && el("small", { id: "password-hint-" + name }, "Use pelo menos 12 caracteres.");
+  if (hint) control.setAttribute("aria-describedby", hint.id);
+  return el("div", { class: "password-field", "data-field": true }, field, toggle, hint);
 }
 
 function formBody(data) {
@@ -43,33 +87,61 @@ function formBody(data) {
 }
 
 function access() {
+  const admin = page === "/painel";
   const email = input("E-mail", "email", "email", { autocomplete: "email", maxlength: 254 });
-  const enter = form("Entrar", [email, passwordInput()], async data => {
+  const enter = form(admin ? "Acessar painel" : "Entrar", [email, passwordInput()], async data => {
     const user = await api("/api/auth/login", "POST", formBody(data));
-    if (user.admin && page !== "/painel") {
+    if (user.admin && !admin) {
       location.assign("/painel");
       return;
     }
     await render("Sessão iniciada.");
   });
-  const register = form("Criar conta", [...nameAndContact(),
-    passwordInput("Senha (mínimo de 12 caracteres)", "password", true)], async data => {
+  const shell = el("div", { class: "wrap auth-shell" },
+    el("section", { class: "card auth-card" }, el("div", { class: "auth-brand" }, mark(),
+      admin && el("span", { class: "eyebrow" }, icon("lock"), "Acesso restrito")),
+      el("h1", {}, admin ? "Painel administrativo" : "Sua conta"),
+      el("p", {}, admin ? "Entre para gerenciar a agenda da Pomponios Barber." :
+        "Agende e acompanhe seus atendimentos em um só lugar.")));
+  const card = shell.firstElementChild;
+  if (admin) {
+    card.append(enter, link("Voltar ao site", "/", { class: "auth-back" }));
+    return shell;
+  }
+  const register = form("Criar conta", [...nameAndContact(), passwordInput("Senha", "password", true),
+    el("small", {}, link("Política de privacidade", "/privacidade"))], async data => {
     await api("/api/auth/register", "POST", formBody(data));
     enter.elements.email.value = data.get("email");
+    workspace.show("entrar");
+    notice("Conta criada. Entre com sua senha para continuar.");
     enter.elements.password.focus();
-    return "Conta criada. Entre com sua senha para continuar.";
   });
-  return el("div", { class: "wrap auth-shell" }, el("h1", {}, page === "/painel" ? "Acesso ao painel" : "Minha conta"),
-    el("div", { class: "split" }, el("section", { class: "card" }, el("h2", {}, "Entrar"), enter),
-      page !== "/painel" && el("section", { class: "card" }, el("h2", {}, "Criar conta"), register)));
+  const workspace = sectionView("Acesso à conta", [
+    ["entrar", "Entrar", () => el("div", { class: "stack" }, el("h2", {}, "Bem-vindo"), enter,
+      action("Quero criar uma conta", () => workspace.show("cadastro", true), "text-button"))],
+    ["cadastro", "Criar conta", () => el("div", { class: "stack" }, el("h2", {}, "Crie sua conta"), register,
+      action("Já tenho conta", () => workspace.show("entrar", true), "text-button"))]
+  ], "entrar", () => {});
+  card.append(workspace.node);
+  return shell;
 }
 
 function notifications(user) {
-  const list = el("div", { class: "stack", "aria-live": "polite" });
+  const list = el("div", { class: "notification-list", "aria-live": "polite" });
   const counter = el("span", { class: "notification-count", hidden: true });
   const label = el("span", {}, "Notificações");
-  const title = el("summary", {}, el("span", { class: "bell", "aria-hidden": "true" }), label, counter);
-  const box = el("details", { class: "notifications" }, title, list);
+  const title = el("summary", {}, icon("bell"), label, counter);
+  const close = action([icon("close"), el("span", { class: "visually-hidden" }, "Fechar notificações")], hide, "icon-button");
+  const box = el("details", { class: "notifications" }, title,
+    el("div", { class: "notification-panel" },
+      el("div", { class: "notification-heading" }, el("strong", {}, "Notificações"), close), list));
+  function hide() {
+    box.open = false;
+    title.focus();
+  }
+  box.addEventListener("keydown", event => {
+    if (event.key === "Escape" && box.open) hide();
+  });
   const base = user.admin ? "/painel" : "/conta";
 
   async function refresh() {
@@ -91,18 +163,22 @@ function notifications(user) {
           try {
             await api("/api/notifications/" + item.id, "PATCH");
             await refresh();
+            title.focus();
           } catch (error) {
             message.textContent = error.message;
           } finally {
             mark.disabled = false;
           }
         });
-        return el("article", { class: "card" },
-          el("strong", {}, item.message), el("p", {}, dateTime(item.created_at)),
-          el("div", { class: "actions" },
-            link("Ver agendamento #" + item.booking_id, base + "?reserva=" + item.booking_id),
-            item.read ? el("small", {}, "Lida") : mark), message);
-      }) : [el("p", {}, "Nenhuma notificação.")]));
+        const event = item.message.toLowerCase();
+        const symbol = /reagend/.test(event) ? "repeat" : /cancel|recus/.test(event) ? "close"
+          : /confirm|aprov/.test(event) ? "check" : "calendar";
+        return el("article", { class: "notification-item" + (item.read ? "" : " unread") }, icon(symbol),
+          el("div", {}, el("strong", {}, item.message), el("small", {}, dateTime(item.created_at)),
+            el("div", { class: "actions" },
+              link("Ver agendamento #" + item.booking_id, base + "?reserva=" + item.booking_id),
+              item.read ? el("small", {}, "Lida") : mark), message));
+      }) : [emptyState("Nenhuma notificação", "As atualizações dos seus agendamentos aparecem aqui.")]));
     } catch (error) {
       delete list.dataset.rows;
       list.replaceChildren(el("p", { class: "error" }, error.message));
@@ -137,7 +213,7 @@ async function account(user, shop, alerts, selected) {
   const pendingOriginals = new Set(rows.filter(row => row.status === "pendente").map(row => row.previous_id));
   const cards = items => el("div", { class: "stack" }, items.length
     ? items.map(row => bookingCard(row, { shop, saved: render, pendingOriginals }))
-    : el("p", {}, "Nenhum agendamento."));
+    : emptyState("Nenhum agendamento", "As reservas que já passaram ou foram encerradas aparecem aqui."));
   const profile = form("Salvar dados", nameAndContact(user), async data => {
     await api("/api/auth/me", "PUT", formBody(data));
     return "Dados atualizados.";
@@ -148,10 +224,24 @@ async function account(user, shop, alerts, selected) {
     await render("Senha atualizada. Entre novamente.");
   });
   const ordered = [...upcoming].reverse();
+  const historyRows = rows.filter(row => !upcoming.includes(row));
+  function historyView() {
+    const filter = select("Filtrar por status", "history_status", [["", "Todos os status"], ...Object.entries(statuses)]);
+    const results = el("div", { "aria-live": "polite" }, cards(historyRows));
+    filter.addEventListener("change", event => {
+      const status = event.target.value;
+      const matching = status ? historyRows.filter(row => row.status === status) : historyRows;
+      results.replaceChildren(matching.length || !status ? cards(matching) :
+        emptyState("Nenhum atendimento com esse status", "Escolha outro status para consultar os registros."));
+    });
+    return el("div", { class: "stack" }, el("h2", {}, "Histórico"), historyRows.length > 0 && filter, results);
+  }
   const workspace = sectionView("Área do cliente", [
     ["reservas", "Meus horários", () => el("div", { class: "stack" },
       el("h2", {}, "Próximo atendimento"),
-      ordered.length ? cards(ordered.slice(0, 1)) : el("p", { class: "empty" }, "Você ainda não tem um horário marcado."),
+      ordered.length ? el("div", { class: "next-booking" }, cards(ordered.slice(0, 1))) :
+        emptyState("Você ainda não tem um horário marcado", "Escolha seus serviços e consulte os horários disponíveis.",
+          action("Novo agendamento", () => workspace.show("agendar", true), "primary")),
       ordered.length > 1 && el("h2", {}, "Outros agendamentos"),
       ordered.length > 1 && cards(ordered.slice(1)))],
     ["agendar", "Agendar horário", () => el("div", { class: "stack" }, el("h2", {}, "Novo agendamento"),
@@ -161,8 +251,7 @@ async function account(user, shop, alerts, selected) {
         accountSection = "reservas";
         await render(message);
       } }) : el("p", {}, "Nenhum serviço disponível."))],
-    ["historico", "Histórico", () => el("div", { class: "stack" }, el("h2", {}, "Histórico"),
-      cards(rows.filter(row => !upcoming.includes(row))))],
+    ["historico", "Histórico", historyView],
     ["perfil", "Perfil", () => el("div", { class: "split" },
       el("section", { class: "card" }, el("h2", {}, "Dados pessoais"), profile),
       el("section", { class: "card" }, el("h2", {}, "Alterar senha"), change))]
@@ -173,10 +262,11 @@ async function account(user, shop, alerts, selected) {
       history.replaceState(null, "", "/conta" + (query.size ? "?" + query : ""));
     }
   });
-  const book = action("Novo agendamento", () => workspace.show("agendar", true));
-  book.classList.remove("secondary");
+  const book = ordered.length > 0 && action([icon("plus"), "Novo agendamento"], () => workspace.show("agendar", true), "primary");
   return el("div", { class: "wrap workspace stack" },
-    el("div", { class: "workspace-top" }, el("h1", {}, "Minha conta"), el("div", { class: "actions" }, alerts, book)),
+    el("div", { class: "workspace-top" }, el("div", {}, el("h1", {}, "Minha conta"),
+      el("p", { class: "section-intro" }, "Olá, " + user.name.split(" ")[0] + ". Acompanhe seus atendimentos.")),
+      el("div", { class: "actions" }, alerts, book)),
     selected, workspace.node);
 }
 
@@ -195,8 +285,10 @@ async function render(message) {
     if (version !== renderVersion) return;
     nav.replaceChildren(...publicNav.map(([label, href]) => link(label, href)),
       link(user?.admin ? "Painel" : user ? "Minha conta" : "Entrar", user?.admin ? "/painel" : "/conta"),
-      !user?.admin && link("Agendar horário", "/conta?agendar=1", { class: "button nav-cta" }) || "");
+      !user?.admin && page === "/" && link("Agendar horário", "/conta?agendar=1", { class: "button nav-cta" }) || "");
+    highlightNavigation();
     if (user) nav.append(action("Sair", async () => {
+      menu.setAttribute("aria-expanded", "false");
       try {
         await api("/api/auth/logout", "POST");
         await render("Sessão encerrada.");
