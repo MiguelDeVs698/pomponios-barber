@@ -1,25 +1,69 @@
-# Funcionalidades futuras
+# Roadmap
 
-## Estado atual e próxima etapa
+Legenda de status:
+- **✅ Verificado:** confirmado pelo Claude Code no repositório ou em testes que ele mesmo executou, ou confirmado explicitamente pelo desenvolvedor (indicado no item).
+- **📋 Relatado:** informado em fases anteriores (Codex/ChatGPT), ainda não reverificado.
+- **⏳ Pendente:** precisa ser feito antes do piloto ou da produção.
+- **🔮 Futuro:** fora do MVP. Não implementar sem decisão explícita.
+
+## 1. Concluído
+
+| Item | Status |
+|---|---|
+| Backend FastAPI + PostgreSQL com migração Alembic | ✅ Estrutura confirmada |
+| Proteção contra reservas sobrepostas (restrição GiST + lock consultivo) | ✅ Presente no código |
+| Senhas com Argon2 e cookies de sessão `samesite=lax` | ✅ Presente no código |
+| Regras de reserva, aprovação, cancelamento e reagendamento | 📋 Documentadas em [BUSINESS_RULES.md](BUSINESS_RULES.md) |
+| Notificações internas e links `wa.me` com mensagem preenchida | 📋 Relatado |
+| Redesign da Fase 2 (site, conta, painel) | 📋 Relatado, commit `001c55c` |
+| Suíte de testes (37 segundo o Codex, 30 no [TEST_REPORT.md](TEST_REPORT.md)) | 📋 Divergente, revalidar |
+| Documentação permanente (`CLAUDE.md`, `PROJECT_CONTEXT.md`, este roadmap) | ✅ 03/12/2026 |
+
+## 2. Pendências em ordem de prioridade
+
+| # | Item | Critério de conclusão |
+|---|---|---|
+| 1 | ✅ Verificar a visibilidade do repositório no GitHub | Concluído em 03/12/2026: o desenvolvedor tornou o repositório privado. O histórico já enviado pode ter sido visto enquanto estava público |
+| 2 | ⏳ Revalidar os testes | Suíte completa, incluindo navegador, executada pelo Claude Code. Resultado real e aviso do Starlette registrados no TEST_REPORT |
+| 3 | ⏳ Validar o redesign por completo | Cadastro, agendamento, aprovação, recusa, cancelamento, reagendamento e notificações conferidos no navegador, sem erros no console |
+| 4 | ⏳ Validação mobile | Fluxos principais usáveis em 320, 360, 390 e 430 px, sem rolagem horizontal |
+| 5 | ⏳ Auditoria de acessibilidade | Revisão WCAG 2.2 AA (teclado, contraste, leitores de tela) com violações corrigidas ou registradas |
+| 6 | ⏳ Auditoria de segurança e LGPD | Revisão de autenticação, autorização, entradas, cabeçalhos, segredos, logs e dados pessoais. Política de privacidade coerente com a prática |
+| 7 | ⏳ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Plano aprovado. Banco PostgreSQL com backup e restauração testados antes. Git, `.env` e `.venv` funcionando no novo local. Suíte passando |
+| 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da migração e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
+| 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |
+| 10 | ⏳ Recuperação de senha | Ver a seção 4. Provedor de e-mail escolhido e fluxo com token de uso único testado |
+| 11 | ⏳ Backups e teste de restauração | Backup automático externo e uma restauração completa testada e documentada em [DEPLOYMENT.md](DEPLOYMENT.md) |
+| 12 | ⏳ Preparação para produção | Hospedagem e domínio aprovados pelo desenvolvedor, HTTPS, variáveis de produção, monitoramento e checklist de lançamento |
+| 13 | ⏳ Período experimental de sete dias | Sistema em produção com o barbeiro. Ao fim do período, feedback registrado e decisão de continuidade tomada |
+
+Nenhuma contratação, publicação ou exclusão de dados acontece sem autorização explícita.
+
+## 3. Estado do redesign e próxima validação (relatado pelo Codex)
 
 O redesign da Fase 2 aplica a identidade oficial em preto, branco, marfim e detalhes dourados ao site público, ao cadastro, à área do cliente e ao painel do barbeiro. A página usa as três fotografias e os dois vídeos da barbearia. Os originais foram preservados. Os retratos, a marca e as capas dos vídeos têm versões WebP para uso no site.
 
-A numeração dos arquivos difere das descrições do briefing. O retrato frontal com a tesoura está em `barbeiro3.jpeg` e aparece na abertura. O retrato de braços cruzados está em `barbeiro2.jpeg` e aparece em “Conheça seu barbeiro”. O perfil com a tesoura está em `barbeiro1.jpeg` e aparece em “Cuidado no acabamento”. Os dois vídeos usam a extensão original `.mp4.mp4` e são carregados sob demanda.
+A validação relatada passou com 37 testes, incluindo PostgreSQL e Chrome. No navegador, foram conferidos o fluxo de cadastro e aprovação, a agenda administrativa sem filtro de status, as mídias e a largura da página pública de 360 a 1920 px.
 
-A validação final passou com 37 testes, incluindo PostgreSQL e Chrome. No navegador, foram conferidos o fluxo de cadastro e aprovação, a agenda administrativa sem filtro de status, as mídias e a largura da página pública de 360 a 1920 px.
+A próxima etapa é a validação do visual pelo proprietário e a configuração dos contatos oficiais. O banco local ainda não tem número comercial de WhatsApp, perfil do Instagram ou texto de contato para exibição.
 
-O backend, as APIs e as regras de agendamento do MVP continuam a fornecer serviços, horários, autenticação e reservas. A próxima etapa é a validação do visual pelo proprietário e a configuração dos contatos oficiais. O banco local ainda não tem número comercial de WhatsApp, perfil do Instagram ou texto de contato para exibição.
+### Referência de mídias
+A numeração dos arquivos difere das descrições do briefing:
+- O retrato frontal com a tesoura está em `barbeiro3.jpeg` e aparece na abertura.
+- O retrato de braços cruzados está em `barbeiro2.jpeg` e aparece em "Conheça seu barbeiro".
+- O perfil com a tesoura está em `barbeiro1.jpeg` e aparece em "Cuidado no acabamento".
+- Os dois vídeos usam a extensão original `.mp4.mp4` e são carregados sob demanda.
 
-## WhatsApp Cloud API
-
-O MVP tem notificações persistentes, links `wa.me` com mensagem preenchida e um contrato Python para um adaptador oficial. Para habilitar envio automático, configurar uma conta empresarial compatível, número autorizado, consentimento, templates aprovados quando exigidos, webhooks autenticados e segredos de ambiente. Avaliar cobranças e implementar fila durável com tentativas, idempotência e monitoramento de entrega. Lembretes devem ser programados aproximadamente duas horas antes do atendimento confirmado e descartados se a reserva for cancelada ou alterada.
-
-## Recuperação de senha
+## 4. Recuperação de senha (pendente antes da produção)
 
 Selecionar um provedor de e-mail e configurar tokens de uso único, expiração, limites e auditoria. Na versão atual, o cliente autenticado pode alterar a senha pelo perfil.
 
-## Planos mensais da barbearia
+## 5. Futuro (fora do MVP)
 
+### 🔮 WhatsApp Cloud API
+O MVP tem notificações persistentes, links `wa.me` com mensagem preenchida e um contrato Python para um adaptador oficial. Para habilitar envio automático, configurar uma conta empresarial compatível, número autorizado, consentimento, templates aprovados quando exigidos, webhooks autenticados e segredos de ambiente. Avaliar cobranças e implementar fila durável com tentativas, idempotência e monitoramento de entrega. Lembretes devem ser programados aproximadamente duas horas antes do atendimento confirmado e descartados se a reserva for cancelada ou alterada. Nada de automação não oficial.
+
+### 🔮 Planos mensais da barbearia
 | Plano | Valor mensal |
 |---|---:|
 | Corte | R$ 74,90 |
@@ -30,3 +74,10 @@ Selecionar um provedor de e-mail e configurar tokens de uso único, expiração,
 | Corte + barba completa + sobrancelha | R$ 119,90 |
 
 Requisitos levantados para avaliar após o piloto: validade de um mês, uso inicialmente sem limite, pagamento em Pix, dinheiro ou cartão e renovação manual. Limites configuráveis ficam para avaliação futura. O MVP trabalha com agendamentos avulsos.
+
+### 🔮 Outras funcionalidades
+- Notificações automáticas ao barbeiro, confirmações e lembretes aos clientes (depende da API oficial).
+- Pagamentos online.
+- Relatórios financeiros.
+- Programa de fidelidade.
+- Múltiplos profissionais.

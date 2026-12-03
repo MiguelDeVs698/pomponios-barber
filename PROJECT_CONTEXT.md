@@ -1,0 +1,63 @@
+# Contexto do projeto
+
+Resumo para retomar o trabalho entre sessões. Detalhes técnicos e regras ficam nos documentos de referência e não são repetidos aqui.
+
+## Objetivo
+Sistema profissional de agendamento e gestão para a **Pomponios Barber**, em João Pessoa, PB. Hoje há um barbeiro, que atende em um espaço preparado na própria residência. Um segundo profissional pode ser avaliado no futuro. O sistema atende **somente esta barbearia**. Uma expansão comercial só será discutida depois da validação com ela.
+
+Divulgação atual: Instagram, WhatsApp e indicações. O barbeiro usa o WhatsApp pessoal.
+
+## Histórico
+| Fase | Responsável | Resultado |
+|---|---|---|
+| MVP (backend, regras, painel, área do cliente) | ChatGPT + Codex | Commits até `2fbce06` |
+| Redesign de UI/UX | Codex | `001c55c`, validado em `5f58930` |
+| Checkpoint de migração | Desenvolvedor | `54297ba` |
+| Continuidade técnica | Claude Code | A partir de 03/12/2026 |
+
+## Onde está cada coisa
+- Arquitetura, concorrência e modelo de dados: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Catálogo, expediente, janela de reserva e estados: [BUSINESS_RULES.md](BUSINESS_RULES.md)
+- Segurança e privacidade: [SECURITY.md](SECURITY.md)
+- Implantação e backups: [DEPLOYMENT.md](DEPLOYMENT.md)
+- Execução local: [README.md](README.md)
+- Pendências e futuro: [ROADMAP.md](ROADMAP.md)
+
+## Escopo do MVP
+- **Site público:** apresentação, serviços, profissional, espaço, fotos e vídeos reais, contato, login e cadastro, menu responsivo.
+- **Área do cliente:** conta, perfil, troca de senha, agendamento com vários serviços, resumo, próximos atendimentos, histórico, cancelamento, pedido de reagendamento e notificações internas.
+- **Painel do barbeiro:** visão geral, agenda, pedidos pendentes, aprovação e recusa, agendamento manual, serviços e preços, expediente, bloqueios e folgas, configurações e notificações.
+
+Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
+
+## Identidade visual
+- Preto, branco e tons neutros, com dourado **discreto**. Logotipo oficial.
+- Apenas fotos e vídeos reais da barbearia. O mapeamento dos arquivos está na seção "Referência de mídias" do [ROADMAP.md](ROADMAP.md).
+- Evitar: aparência de template, excesso de dourado, dados comerciais inventados, imagens fictícias e interfaces complexas.
+- O redesign do Codex é a referência atual e deve ser preservado.
+
+## Estado atual (03/12/2026)
+
+### Verificado pelo Claude Code (leitura direcionada, sem executar testes)
+- Stack conforme `requirements.txt`: FastAPI, SQLAlchemy, Alembic, psycopg 3 e Argon2.
+- A migração inicial cria a restrição GiST que impede reservas ativas sobrepostas.
+- `app/db.py` usa um lock consultivo do PostgreSQL para serializar a disponibilidade.
+- Cookies de sessão com `samesite="lax"` em `app/auth.py`.
+- `.env` e `.local/` estão no `.gitignore`. Não existe `CLAUDE.md` anterior.
+- Git limpo na `main` antes desta documentação.
+
+### Relatado anteriormente (não reverificado)
+- O Codex relatou **37 testes** aprovados, incluindo PostgreSQL e Chrome, além de validação visual de 320 a 1920 px.
+- **Divergência:** o [TEST_REPORT.md](TEST_REPORT.md), de 02/12/2026, registra **30 testes**. É preciso revalidar.
+- Aviso de depreciação do adaptador HTTPX no Starlette (TestClient).
+- Expediente das 9h às 21h e janela de D+1 a D+14, conforme [BUSINESS_RULES.md](BUSINESS_RULES.md). O código ainda não foi conferido.
+
+### Ausente ou pendente
+- Recuperação de senha por e-mail: não implementada. Só existe a troca de senha pelo perfil.
+- Contatos oficiais (WhatsApp comercial e Instagram) não configurados no banco local.
+- Nenhuma auditoria formal de acessibilidade, de segurança ou de LGPD.
+- Não publicado. Sem hospedagem, domínio ou backups externos.
+- O projeto está dentro do OneDrive, com dados do PostgreSQL em `.local/` (risco de sincronização).
+
+### Confirmado pelo desenvolvedor
+- O repositório GitHub foi tornado **privado** em 03/12/2026. O Claude Code não verificou isso diretamente, porque o `gh` não está instalado.
