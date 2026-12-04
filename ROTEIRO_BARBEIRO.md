@@ -147,8 +147,8 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 **H2. As contas ficam no seu CPF ou num CNPJ?**
 - Se ele ficar confuso: "O dono do endereço do site é quem está no cadastro. Tem que ser você ou a sua empresa, para o endereço ser seu de verdade."
 
-**H3. Quem paga e como?** Custos estimados: cerca de **US$ 13 por mês** (servidor, cobrado em dólar no cartão) e cerca de **R$ 40 por ano** (endereço do site, por Pix ou boleto). Confirmar os preços no dia.
-- Se ele ficar confuso: "É como o aluguel do site: uma parte mensal para o computador que deixa o site ligado o dia todo, e uma anual pelo nome do endereço."
+**H3. Combinar o pagamento.** O desenvolvedor paga o teste de 7 dias (cerca de R$ 70, contando o endereço do site por 1 ano). Se ele decidir continuar depois do teste, quem paga a mensalidade (cerca de US$ 13 por mês, hoje uns R$ 80 com IOF) e a renovação anual do endereço (cerca de R$ 40)? Confirmar os preços no dia.
+- Se ele ficar confuso: "O teste é por minha conta. Se você gostar e quiser continuar, o site tem um custo mensal, como um aluguel do computador que deixa o site ligado o dia todo, e um anual pelo nome do endereço."
 
 **H4. Qual e-mail da barbearia usar para criar as contas?** (pode ser um Gmail novo só para isso)
 

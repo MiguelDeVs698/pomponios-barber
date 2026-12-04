@@ -16,6 +16,9 @@
 
 Decisão de 04/12/2026: hospedar o site e o banco na Render, registrar o domínio no Registro.br e enviar e-mails pelo Resend (plano gratuito). **Nada foi contratado ainda.** Custo estimado: cerca de US$ 13/mês (site Starter + PostgreSQL Basic) + cerca de R$ 40/ano de domínio. Confira os preços nas páginas oficiais no dia da contratação. As telas dos serviços mudam com o tempo; onde este guia diz "confira na tela", siga o que o serviço mostrar.
 
+### Custo do piloto de 7 dias (estimativa de 04/12/2026, pago pelo desenvolvedor)
+A Render cobra os planos pagos **proporcionalmente, por segundo de uso**. Contando cerca de 10 dias de serviço (3 de preparação + 7 de piloto): US$ 13 × 10/30 ≈ **US$ 4,50**, ou cerca de **R$ 30** (dólar a ~R$ 5,70, IOF de 3,5% e margem para o câmbio do cartão). Com o domínio (R$ 40 por 1 ano, sem opção mais curta), o piloto sai por cerca de **R$ 70**. Se o piloto não continuar, **apague o site e o banco na Render** para parar a cobrança (faça antes um backup). Continuar custa cerca de R$ 80/mês + R$ 40/ano. O plano gratuito da Render não serve para clientes reais: o site "dorme" após 15 minutos sem acesso (cerca de 1 minuto para acordar) e o banco gratuito não tem backup e expira em 30 dias.
+
 ### Etapa 0. Decisões com o dono da barbearia (antes de tudo)
 1. **Nome do domínio** (ex.: `pomponiosbarber.com.br`). Pesquise a disponibilidade em registro.br.
 2. **Titular das contas:** o domínio fica no CPF ou CNPJ do dono do negócio. Hospedagem e e-mail, de preferência, numa conta de e-mail do negócio, com cartão do negócio.
