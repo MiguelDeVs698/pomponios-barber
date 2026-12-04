@@ -56,10 +56,12 @@ Português brasileiro, didático e direto. O desenvolvedor é estudante e quer a
 
 ## Conversa com o barbeiro
 Quando o desenvolvedor disser **"iniciar a sessão de conversa"**, conduzir o [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md): uma pergunta por vez, com a explicação simples de cada uma. Salvar as respostas só em `C:\dev\respostas-barbeiro-AAAA-MM-DD.md` (fora do repositório) e não alterar o sistema sem autorização.
+Quando disser **"iniciar o dia do lançamento"**, conduzir o [DIA_DO_LANCAMENTO.md](DIA_DO_LANCAMENTO.md), parte por parte, dizendo quando o barbeiro precisa estar ao lado. Cada mudança no código ou envio ao servidor continua exigindo autorização na hora.
 
 ## Documentos
 | Arquivo | Conteúdo |
 |---|---|
+| [DIA_DO_LANCAMENTO.md](DIA_DO_LANCAMENTO.md) | Plano do dia único na barbearia: conversa, contratação, publicação e treinamento |
 | [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md) | Perguntas para o barbeiro (contatos, catálogo, horários, regras, privacidade, publicação) |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Histórico, escopo do MVP, identidade visual, estado verificado |
 | [ROADMAP.md](ROADMAP.md) | Etapas, pendências, prioridades, futuro |
