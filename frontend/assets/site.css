@@ -458,6 +458,9 @@ html { scroll-behavior: smooth; }
 .about-photo::after { content: ""; position: absolute; inset: 1rem -1rem -1rem 1rem; z-index: -1; border: 1px solid #4a4130; }
 .about-photo-side { align-self: end; margin-bottom: 1rem; }
 .about-copy p { max-width: 28rem; }
+.about-quote { margin: 0; }
+.about-quote blockquote { margin: 0; font-style: italic; }
+.about-quote figcaption { margin-top: .4rem; color: var(--accent); font-weight: 600; }
 .about-detail { margin: 1.8rem 0 2rem; padding-left: 1.1rem; border-left: 2px solid var(--accent); }
 .about-detail h3 { margin: 0 0 .35rem; font-size: 1.4rem; }
 .about-detail p { margin: 0; }
