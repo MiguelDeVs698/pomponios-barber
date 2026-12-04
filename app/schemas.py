@@ -54,6 +54,15 @@ class Password(Input):
     password: str = Field(min_length=12, max_length=128)
 
 
+class ResetRequest(Input):
+    email: EmailStr = Field(max_length=254)
+
+
+class NewPassword(Input):
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    password: str = Field(min_length=12, max_length=128)
+
+
 class ServiceInput(Input):
     nome: str = Field(min_length=2, max_length=100, pattern=r"\S")
     preco: Decimal = Field(gt=0, max_digits=10, decimal_places=2)

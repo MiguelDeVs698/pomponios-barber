@@ -58,6 +58,23 @@ def test_whatsapp_link_encodes_message():
     assert whatsapp_link("") is None
 
 
+def test_password_reset_link_uses_configured_origin_and_fragment(monkeypatch):
+    from app import mailer
+
+    monkeypatch.setenv("APP_ORIGIN", "https://barbearia.example/")
+    # O token vai depois do "#": o navegador não envia essa parte ao servidor nem no Referer.
+    assert mailer.reset_link("abc") == "https://barbearia.example/conta#redefinir=abc"
+
+
+def test_password_reset_mail_is_unavailable_in_production_without_provider(monkeypatch):
+    from app import mailer
+
+    monkeypatch.setenv("APP_ENV", "production")
+    assert not mailer.available()
+    monkeypatch.setenv("APP_ENV", "development")
+    assert mailer.available()
+
+
 def test_public_shell_and_security():
     with TestClient(app) as client:
         for route in ("/", "/conta", "/painel", "/privacidade", "/assets/site.js", "/health/live"):

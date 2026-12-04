@@ -33,6 +33,18 @@ window.addEventListener("hashchange", highlightNavigation);
 let accountSection = "reservas";
 const query = new URLSearchParams(location.search);
 let refreshTimer;
+// Link de redefinição: o token chega após o "#" e sai da barra de endereço e do histórico logo na leitura.
+let resetToken;
+function readResetToken() {
+  const token = page === "/conta" && (location.hash.match(/^#redefinir=([A-Za-z0-9_-]{43})$/) || [])[1];
+  if (!token) return false;
+  resetToken = token;
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+readResetToken();
+// Com /conta já aberta, colar o link só muda o "#" e a página não recarrega.
+window.addEventListener("hashchange", () => { if (readResetToken()) render(); });
 
 function notice(text) {
   feedback.hidden = !text;
@@ -86,6 +98,39 @@ function formBody(data) {
   return Object.fromEntries(data);
 }
 
+function forgotView(back) {
+  const request = form("Enviar link", [input("E-mail", "email", "email", { autocomplete: "email", maxlength: 254 })],
+    async data => (await api("/api/auth/forgot", "POST", formBody(data))).message);
+  return el("div", { class: "stack" }, el("h2", {}, "Recuperar senha"),
+    el("p", {}, "Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha, válido por 30 minutos."),
+    request, action("Voltar para o login", back, "text-button"));
+}
+
+function resetView(done) {
+  const save = form("Salvar nova senha", [passwordInput("Nova senha", "password", true)], async data => {
+    await api("/api/auth/reset", "POST", { token: resetToken, password: data.get("password") });
+    resetToken = undefined;
+    done();
+  });
+  return el("div", { class: "stack" }, el("h2", {}, "Criar nova senha"),
+    el("p", {}, "Depois de salvar, as sessões abertas nesta conta serão encerradas."), save);
+}
+
+// Alterna o login com a recuperação de senha dentro do mesmo cartão.
+function withForgot(login) {
+  const holder = el("div", {}, login);
+  const forgot = action("Esqueci minha senha", () => {
+    const view = forgotView(() => {
+      holder.replaceChildren(login);
+      forgot.focus();
+    });
+    holder.replaceChildren(view);
+    view.querySelector("input").focus();
+  }, "text-button");
+  login.append(forgot);
+  return holder;
+}
+
 function access() {
   const admin = page === "/painel";
   const email = input("E-mail", "email", "email", { autocomplete: "email", maxlength: 254 });
@@ -105,7 +150,7 @@ function access() {
         "Agende e acompanhe seus atendimentos em um só lugar.")));
   const card = shell.firstElementChild;
   if (admin) {
-    card.append(enter, link("Voltar ao site", "/", { class: "auth-back" }));
+    card.append(withForgot(el("div", { class: "stack" }, enter)), link("Voltar ao site", "/", { class: "auth-back" }));
     return shell;
   }
   const register = form("Criar conta", [...nameAndContact(), passwordInput("Senha", "password", true),
@@ -117,12 +162,21 @@ function access() {
     enter.elements.password.focus();
   });
   const workspace = sectionView("Acesso à conta", [
-    ["entrar", "Entrar", () => el("div", { class: "stack" }, el("h2", {}, "Bem-vindo"), enter,
-      action("Quero criar uma conta", () => workspace.show("cadastro", true), "text-button"))],
+    ["entrar", "Entrar", () => withForgot(el("div", { class: "stack" }, el("h2", {}, "Bem-vindo"), enter,
+      action("Quero criar uma conta", () => workspace.show("cadastro", true), "text-button")))],
     ["cadastro", "Criar conta", () => el("div", { class: "stack" }, el("h2", {}, "Crie sua conta"), register,
       action("Já tenho conta", () => workspace.show("entrar", true), "text-button"))]
   ], "entrar", () => {});
-  card.append(workspace.node);
+  if (resetToken) {
+    const reset = resetView(() => {
+      reset.replaceWith(workspace.node);
+      notice("Senha redefinida. Entre com a nova senha.");
+      enter.elements.email.focus();
+    });
+    card.append(reset);
+  } else {
+    card.append(workspace.node);
+  }
   return shell;
 }
 
@@ -296,7 +350,7 @@ async function render(message) {
         notice(error.message);
       }
     }));
-    if (page !== "/" && !user) {
+    if (page !== "/" && (!user || resetToken)) {
       document.querySelector("#footer").replaceChildren(...footer());
       app.replaceChildren(access());
       return;

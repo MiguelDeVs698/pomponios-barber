@@ -234,3 +234,85 @@ def test_refusal_releases_slot(clients):
     assert status(admin, key, "confirmado").status_code == 409
     assert reservation(client).status_code == 201
     assert "recusado" in client.get("/api/notifications").json()[0]["message"]
+
+
+@pytest.fixture
+def outbox(monkeypatch):
+    """Captura os links de redefinição em vez de enviá-los (fronteira externa: e-mail)."""
+    sent = []
+    monkeypatch.setattr("app.mailer.send_password_reset", lambda email, token: sent.append((email, token)))
+    return sent
+
+
+def forgot(client, email="cliente@example.com"):
+    return client.post("/api/auth/forgot", json={"email": email})
+
+
+def reset(client, token, password=PASSWORD + " nova"):
+    return client.post("/api/auth/reset", json={"token": token, "password": password})
+
+
+def test_password_reset_changes_password_and_ends_sessions(clients, outbox):
+    client, _ = clients
+    enter(client)
+    assert forgot(client, "CLIENTE@example.com").status_code == 202
+    [(email, token)] = outbox
+    assert email == "cliente@example.com"
+    assert reset(client, token).status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.post("/api/auth/login", json=dict(email=email, password=PASSWORD)).status_code == 401
+    assert client.post("/api/auth/login", json=dict(email=email, password=PASSWORD + " nova")).status_code == 200
+
+
+def test_password_reset_token_is_single_use(clients, outbox):
+    client, _ = clients
+    enter(client)
+    forgot(client)
+    [(_, token)] = outbox
+    assert reset(client, token).status_code == 204
+    assert reset(client, token, PASSWORD + " outra").status_code == 400
+
+
+def test_password_reset_does_not_reveal_unknown_email(clients, outbox):
+    client, _ = clients
+    enter(client)
+    known, unknown = forgot(client), forgot(client, "ninguem@example.com")
+    assert known.status_code == unknown.status_code == 202
+    assert known.json() == unknown.json()
+    assert [email for email, _ in outbox] == ["cliente@example.com"]
+
+
+def test_new_password_reset_request_invalidates_previous_link(clients, outbox):
+    client, _ = clients
+    enter(client)
+    forgot(client)
+    forgot(client)
+    (_, first), (_, second) = outbox
+    assert reset(client, first).status_code == 400
+    assert reset(client, second).status_code == 204
+
+
+def test_expired_password_reset_link_is_rejected(clients, outbox, db):
+    client, _ = clients
+    enter(client)
+    forgot(client)
+    [(_, token)] = outbox
+    with db.begin() as connection:
+        connection.execute(text("UPDATE password_resets SET expires = now() - interval '1 second'"))
+    assert reset(client, token).status_code == 400
+
+
+def test_password_reset_requests_are_limited_per_email(clients, outbox):
+    client, _ = clients
+    for _ in range(3):
+        assert forgot(client, "alvo@example.com").status_code == 202
+    assert forgot(client, "alvo@example.com").status_code == 429
+
+
+def test_password_reset_unavailable_in_production_without_provider(clients, monkeypatch):
+    client, _ = clients
+    enter(client)
+    monkeypatch.setenv("APP_ENV", "production")
+    known, unknown = forgot(client), forgot(client, "ninguem@example.com")
+    assert known.status_code == unknown.status_code == 503
+    assert known.json() == unknown.json()

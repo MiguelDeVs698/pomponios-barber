@@ -44,7 +44,7 @@ def main():
     from contextlib import contextmanager
     from sqlalchemy import delete, select
     from app.db import now
-    from app.models import LoginSession, LoginLimit
+    from app.models import LoginSession, LoginLimit, PasswordReset
 
     with contextmanager(database)() as db:
         if command == "seed":
@@ -58,6 +58,7 @@ def main():
         else:
             db.execute(delete(LoginSession).where(LoginSession.expires <= now()))
             db.execute(delete(LoginLimit).where(LoginLimit.expires <= now()))
+            db.execute(delete(PasswordReset).where(PasswordReset.expires <= now()))
 
 
 if __name__ == "__main__":

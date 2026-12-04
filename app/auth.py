@@ -10,15 +10,18 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 
+from app import mailer
 from app.db import database, now
-from app.models import LoginLimit, LoginSession, User
-from app.schemas import Account, Credentials, Password, Profile
+from app.models import LoginLimit, LoginSession, PasswordReset, User
+from app.schemas import Account, Credentials, NewPassword, Password, Profile, ResetRequest
 
 router = APIRouter(prefix="/api/auth")
 passwords = PasswordHasher()
 dummy = passwords.hash(secrets.token_urlsafe(32))
 COOKIE = "pomponios_session"
 SESSION_AGE = 8 * 3600
+RESET_AGE = 30 * 60
+RESET_SENT = "Se esse e-mail estiver cadastrado, enviamos um link para criar uma nova senha."
 
 
 def digest(value):
@@ -137,5 +140,50 @@ def change_password(body: Password, response: Response, user=Depends(current), d
         raise HTTPException(400, "A senha atual está incorreta.")
     user.password_hash = passwords.hash(body.password)
     db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+    response.delete_cookie(COOKIE, httponly=True, secure=os.getenv("APP_ENV") == "production",
+                           samesite="lax")
+
+
+@router.post("/forgot", status_code=202)
+def forgot_password(body: ResetRequest, request: Request, db=Depends(database, scope="function")):
+    # A disponibilidade é verificada antes de procurar a conta: a resposta não pode depender
+    # de o e-mail estar cadastrado, senão o formulário revelaria quem é cliente.
+    if not mailer.available():
+        raise HTTPException(503, "Recuperação de senha indisponível no momento. Fale com a barbearia.")
+    email = body.email.lower()
+    ip = request.client.host if request.client else "local"
+    if not login_attempt(db, f"reset-ip:{ip}", 10) or not login_attempt(db, f"reset:{email}", 3):
+        db.commit()
+        raise HTTPException(429, "Muitos pedidos em pouco tempo. Tente novamente em alguns minutos.")
+    user = db.scalar(select(User).where(User.email == email).with_for_update())
+    if user:
+        # Um pedido novo invalida os links anteriores; o banco guarda só o resumo do token.
+        db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+        token = secrets.token_urlsafe(32)
+        db.add(PasswordReset(digest=digest(token), user_id=user.id,
+                             expires=now() + timedelta(seconds=RESET_AGE)))
+        db.flush()
+        mailer.send_password_reset(user.email, token)
+    return {"message": RESET_SENT}
+
+
+@router.post("/reset", status_code=204)
+def reset_password(body: NewPassword, request: Request, response: Response,
+                   db=Depends(database, scope="function")):
+    ip = request.client.host if request.client else "local"
+    if not login_attempt(db, f"reset-try:{ip}", 20):
+        db.commit()
+        raise HTTPException(429, "Muitas tentativas. Tente novamente em alguns minutos.")
+    link = db.scalar(select(PasswordReset).where(PasswordReset.digest == digest(body.token),
+                                                 PasswordReset.expires > now()).with_for_update())
+    if link is None:
+        db.commit()
+        raise HTTPException(400, "Este link é inválido ou expirou. Peça um novo.")
+    user = db.get(User, link.user_id, with_for_update=True)
+    user.password_hash = passwords.hash(body.password)
+    # Uso único, e quem estiver conectado na conta (talvez um invasor) é desconectado.
+    db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+    db.execute(delete(LoginLimit).where(LoginLimit.key == digest(f"account:{user.email}")))
     response.delete_cookie(COOKIE, httponly=True, secure=os.getenv("APP_ENV") == "production",
                            samesite="lax")

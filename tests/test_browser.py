@@ -412,3 +412,53 @@ def test_refusal_approved_reschedule_and_admin_notifications(request):
             # Painel do barbeiro no celular.
             phones(admin, "painel")
             assert not errors
+
+
+@pytest.mark.skipif(os.getenv("RUN_BROWSER_TEST") != "1", reason="Teste de navegador opcional.")
+def test_password_reset_in_browser(request, monkeypatch):
+    from playwright.sync_api import expect, sync_playwright
+
+    sent = []
+    monkeypatch.setattr("app.mailer.send_password_reset", lambda email, token: sent.append(token))
+    origin = request.getfixturevalue("browser_site")
+    with sync_playwright() as playwright:
+        options = {"executable_path": os.environ["BROWSER_EXECUTABLE"]} if os.getenv("BROWSER_EXECUTABLE") else {}
+        with playwright.chromium.launch(**options) as browser:
+            page = browser.new_page(viewport={"width": 320, "height": 740}, is_mobile=True, has_touch=True)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            # 401 em /me (deslogado) e 400 no link já usado são respostas esperadas, não erros da página.
+            page.on("console", lambda message: message.type == "error" and not any(
+                path in message.location.get("url", "") for path in ("/api/auth/me", "/api/auth/reset"))
+                and errors.append(message.text))
+            assert page.request.post(origin + "/api/auth/register", headers={"Origin": origin}, data=dict(
+                name="Cliente Esquecido", email="esquecido@example.com", phone="+5511900000006",
+                password=PASSWORD)).status == 201
+
+            page.goto(origin + "/conta")
+            page.get_by_role("button", name="Esqueci minha senha").click()
+            expect(page.get_by_role("heading", name="Recuperar senha")).to_be_visible()
+            page.get_by_label("E-mail", exact=True).fill("esquecido@example.com")
+            page.get_by_role("button", name="Enviar link").click()
+            expect(page.get_by_text("Se esse e-mail estiver cadastrado", exact=False)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            [token] = sent
+
+            page.goto(origin + "/conta#redefinir=" + token)
+            expect(page.get_by_role("heading", name="Criar nova senha")).to_be_visible()
+            assert "redefinir" not in page.url  # o token sai da barra de endereço e do histórico
+            page.get_by_label("Nova senha", exact=True).fill(PASSWORD + " nova")
+            page.get_by_role("button", name="Salvar nova senha").click()
+            expect(page.get_by_text("Senha redefinida.", exact=False)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+            page.get_by_label("E-mail", exact=True).fill("esquecido@example.com")
+            page.get_by_label("Senha", exact=True).fill(PASSWORD + " nova")
+            page.locator(".auth-card form").get_by_role("button", name="Entrar", exact=True).click()
+            expect(page.get_by_role("heading", name="Minha conta")).to_be_visible()
+
+            page.goto(origin + "/conta#redefinir=" + token)  # link já usado
+            page.get_by_label("Nova senha", exact=True).fill(PASSWORD + " outra")
+            page.get_by_role("button", name="Salvar nova senha").click()
+            expect(page.get_by_text("Este link é inválido ou expirou.", exact=False)).to_be_visible()
+            assert not errors
