@@ -279,3 +279,29 @@ def test_profile_rejects_invalid_whatsapp(phone):
     with pytest.raises(ValidationError):
         Account(name="Cliente Teste", email="cliente@example.com", phone=phone,
                 password="longa o bastante")
+
+
+@pytest.mark.parametrize("schema, extra", [
+    ("Password", {"current": "antiga"}),
+    ("NewPassword", {"token": "a" * 43}),
+])
+def test_new_password_minimum_is_8_characters(schema, extra):
+    from pydantic import ValidationError
+
+    from app import schemas
+
+    model = getattr(schemas, schema)
+    assert model(password="12345678", **extra).password == "12345678"
+    with pytest.raises(ValidationError):
+        model(password="1234567", **extra)
+
+
+def test_account_password_minimum_is_8_characters():
+    from pydantic import ValidationError
+
+    from app.schemas import Account
+
+    data = {"name": "Cliente Teste", "email": "c@example.com", "phone": "+5583999999999"}
+    assert Account(password="12345678", **data).password == "12345678"
+    with pytest.raises(ValidationError):
+        Account(password="1234567", **data)

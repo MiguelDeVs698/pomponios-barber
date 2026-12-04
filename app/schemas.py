@@ -41,7 +41,7 @@ class Profile(Input):
 
 
 class Account(Profile):
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class Credentials(Input):
@@ -51,7 +51,7 @@ class Credentials(Input):
 
 class Password(Input):
     current: str = Field(max_length=128)
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class ResetRequest(Input):
@@ -60,7 +60,7 @@ class ResetRequest(Input):
 
 class NewPassword(Input):
     token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
-    password: str = Field(min_length=12, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class ServiceInput(Input):

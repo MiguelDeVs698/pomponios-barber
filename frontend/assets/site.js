@@ -79,7 +79,7 @@ function nameAndContact(profile) {
 
 function passwordInput(label = "Senha", name = "password", isNew = false) {
   const field = input(label, name, "password", {
-    autocomplete: isNew ? "new-password" : "current-password", minlength: isNew ? 12 : 1, maxlength: 128
+    autocomplete: isNew ? "new-password" : "current-password", minlength: isNew ? 8 : 1, maxlength: 128
   });
   const control = field.querySelector("input");
   const toggle = action("Mostrar", () => {
@@ -89,7 +89,7 @@ function passwordInput(label = "Senha", name = "password", isNew = false) {
     toggle.setAttribute("aria-label", (reveal ? "Ocultar " : "Mostrar ") + label.toLowerCase());
   });
   toggle.setAttribute("aria-label", "Mostrar " + label.toLowerCase());
-  const hint = isNew && el("small", { id: "password-hint-" + name }, "Use pelo menos 12 caracteres.");
+  const hint = isNew && el("small", { id: "password-hint-" + name }, "Use pelo menos 8 caracteres.");
   if (hint) control.setAttribute("aria-describedby", hint.id);
   return el("div", { class: "password-field", "data-field": true }, field, toggle, hint);
 }
@@ -273,7 +273,7 @@ async function account(user, shop, alerts, selected) {
     return "Dados atualizados.";
   });
   const change = form("Trocar senha", [passwordInput("Senha atual", "current"),
-    passwordInput("Nova senha (mínimo de 12 caracteres)", "password", true)], async data => {
+    passwordInput("Nova senha (mínimo de 8 caracteres)", "password", true)], async data => {
     await api("/api/auth/password", "PUT", formBody(data));
     await render("Senha atualizada. Entre novamente.");
   });

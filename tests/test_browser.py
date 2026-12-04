@@ -272,7 +272,7 @@ def test_mobile_booking_and_approval(request):
             client.get_by_role("button", name="Salvar dados").click()
             expect(client.get_by_text("Dados atualizados.", exact=True)).to_be_visible()
             client.get_by_label("Senha atual", exact=True).fill(PASSWORD)
-            client.get_by_label("Nova senha (mínimo de 12 caracteres)", exact=True).fill(PASSWORD + " nova")
+            client.get_by_label("Nova senha (mínimo de 8 caracteres)", exact=True).fill(PASSWORD + " nova")
             client.get_by_role("button", name="Trocar senha").click()
             expect(client.get_by_text("Senha atualizada.", exact=False)).to_be_visible()
             client.get_by_label("E-mail", exact=True).fill("browser@example.com")

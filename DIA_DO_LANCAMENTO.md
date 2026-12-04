@@ -50,7 +50,7 @@ O Claude conduz o [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md), blocos A a J, uma 
 
 ## Parte 4. 🧔 Conta dele no painel e dados da barbearia (cerca de 30 minutos)
 
-1. [DEPLOYMENT.md](DEPLOYMENT.md), Etapa 3, passo 10: o desenvolvedor roda o comando e **o barbeiro digita a própria senha** (12 caracteres ou mais; ninguém mais fica sabendo).
+1. [DEPLOYMENT.md](DEPLOYMENT.md), Etapa 3, passo 10: o desenvolvedor roda o comando e **o barbeiro digita a própria senha** (8 caracteres ou mais; ninguém mais fica sabendo).
 2. Ele entra no painel pelo celular dele. Juntos, conferem e ajustam **serviços, preços, durações e horários** com as respostas dos Blocos B e C.
 
 ## Parte 5. Ligar o domínio e o e-mail (cerca de 45 minutos + espera, o desenvolvedor sozinho)

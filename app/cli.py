@@ -40,7 +40,7 @@ def main():
         try:
             account = Account(name=name, email=email, phone=phone, password=password)
         except ValueError:
-            parser.error("Revise os dados. A senha precisa ter entre 12 e 128 caracteres.")
+            parser.error("Revise os dados. A senha precisa ter entre 8 e 128 caracteres.")
     from contextlib import contextmanager
     from sqlalchemy import delete, select
     from app.db import now

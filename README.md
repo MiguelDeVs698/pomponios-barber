@@ -75,7 +75,7 @@ APP_ENV=development
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-O comando `admin` solicita nome completo, e-mail, WhatsApp internacional e uma senha com pelo menos 12 caracteres. Execute-o antes de compartilhar o sistema com clientes. O seed pode ser executado novamente e preserva as edições feitas no painel.
+O comando `admin` solicita nome completo, e-mail, WhatsApp internacional e uma senha com pelo menos 8 caracteres. Execute-o antes de compartilhar o sistema com clientes. O seed pode ser executado novamente e preserva as edições feitas no painel.
 
 | Página | Endereço |
 |---|---|

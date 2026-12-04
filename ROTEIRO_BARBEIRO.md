@@ -169,7 +169,7 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 **I1. Qual e-mail e qual WhatsApp você vai usar para entrar no painel?**
 - Se ele ficar confuso: "O painel é a sua área para aprovar horários. Você entra com esse e-mail."
 
-**I2. Combinar:** no dia da publicação, **ele mesmo cria a senha**, com pelo menos 12 caracteres, e não conta para ninguém (nem para o desenvolvedor).
+**I2. Combinar:** no dia da publicação, **ele mesmo cria a senha**, com pelo menos 8 caracteres, e não conta para ninguém (nem para o desenvolvedor).
 
 ---
 
