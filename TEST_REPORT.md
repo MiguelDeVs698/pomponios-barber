@@ -1,5 +1,13 @@
 # Relatório de testes
 
+## Fluxos completos e celular (4 de dezembro de 2026, Claude Code)
+
+- **39 testes passaram** em 30,55 s, em um PostgreSQL temporário na porta 55499. O banco real (porta 55434) ficou desligado o tempo todo.
+- Teste novo `test_refusal_approved_reschedule_and_admin_notifications` (Chrome, cliente e barbeiro no celular): recusa de um pedido novo com liberação do horário, reagendamento aprovado (original cancelado e novo confirmado), notificações do barbeiro ("Novo pedido de horário.", "Novo pedido de reagendamento.") e do cliente ("Seu horário foi recusado.", "Seu reagendamento foi aprovado.").
+- Sem rolagem horizontal em 320, 360, 390 e 430 px no cadastro, na conta, nos horários disponíveis, no reagendamento, no histórico e no painel. Nenhum erro no console.
+- Com o teste anterior, todos os fluxos do item 3 do ROADMAP estão cobertos no navegador: cadastro, agendamento, aprovação, recusa, cancelamento, reagendamento (aprovado e recusado) e notificações.
+- Ainda não verificado: avaliação visual por uma pessoa e teste com leitor de tela.
+
 ## Home nova, segurança e acessibilidade (3 de dezembro de 2026, noite)
 
 - **38 testes passaram** (um novo: limite de cadastros por endereço; o teste de cabeçalhos agora também verifica `Permissions-Policy` e `Cross-Origin-Opener-Policy`).

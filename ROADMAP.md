@@ -16,7 +16,7 @@ Legenda de status:
 | Regras de reserva, aprovação, cancelamento e reagendamento | 📋 Documentadas em [BUSINESS_RULES.md](BUSINESS_RULES.md) |
 | Notificações internas e links `wa.me` com mensagem preenchida | 📋 Relatado |
 | Redesign da Fase 2 (site, conta, painel) | 📋 Relatado, commit `001c55c` |
-| Suíte de testes: 38 aprovados, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)) | ✅ 03/12/2026 |
+| Suíte de testes: 39 aprovados, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)) | ✅ 04/12/2026 |
 | Redesign da página inicial (Claude Code) | ✅ 03/12/2026, validado em 320–1920 px |
 | Restrições do banco (sobreposição, status, expediente) testadas em restauração isolada | ✅ 03/12/2026 |
 | Documentação permanente (`CLAUDE.md`, `PROJECT_CONTEXT.md`, este roadmap) | ✅ 03/12/2026 |
@@ -27,9 +27,9 @@ Legenda de status:
 | # | Item | Critério de conclusão |
 |---|---|---|
 | 1 | ✅ Verificar a visibilidade do repositório no GitHub | Concluído em 03/12/2026: o desenvolvedor tornou o repositório privado. O histórico já enviado pode ter sido visto enquanto estava público |
-| 2 | ✅ Revalidar os testes | Concluído em 03/12/2026: 37 aprovados, aviso do Starlette registrado no TEST_REPORT |
-| 3 | ⏳ Validar o redesign por completo | Cadastro, agendamento, aprovação, recusa, cancelamento, reagendamento e notificações conferidos no navegador, sem erros no console |
-| 4 | ⏳ Validação mobile | Fluxos principais usáveis em 320, 360, 390 e 430 px, sem rolagem horizontal |
+| 2 | ✅ Revalidar os testes | Concluído em 03/12/2026: 37 aprovados após a migração e 38 após o redesign da home. Reconfirmado em 04/12/2026: 38 aprovados, incluindo o navegador, em banco temporário isolado. Aviso do Starlette registrado no TEST_REPORT |
+| 3 | ✅ Validar o redesign por completo | 04/12/2026: todos os fluxos cobertos por testes automatizados no Chrome, sem erros no console ([TEST_REPORT.md](TEST_REPORT.md)). **Pendente:** avaliação visual pelo proprietário |
+| 4 | ✅ Validação mobile | 04/12/2026: fluxos de cliente e barbeiro em 320, 360, 390 e 430 px, sem rolagem horizontal (teste automatizado) |
 | 5 | ✅ Auditoria de acessibilidade (automática e teclado) | 03/12/2026: axe-core 4.10.3 (WCAG 2.2 AA) sem violações em todas as páginas, em 1366 e 390 px; teclado verificado na home. **Pendente:** teste com leitor de tela (NVDA) |
 | 6 | 🟡 Auditoria de segurança e LGPD | 03/12/2026: código revisado e corrigido (ver [SECURITY.md](SECURITY.md)). **Pendente:** finalizar a política de privacidade com o proprietário (contato público e retenção) |
 | 7 | ✅ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Concluída em 03/12/2026 (fases 0 a 3). A Fase 4 é um período de observação, ver seção 6 |
