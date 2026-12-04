@@ -2,6 +2,32 @@
 
 Aplicação web de agendamento para uma barbearia em João Pessoa, PB. O cliente solicita horários e o barbeiro decide no painel. O painel também gerencia serviços, expediente, folgas e reservas manuais.
 
+## Guia rápido (uso diário no computador local)
+
+Por enquanto o site roda **só neste computador**. Todos os comandos são executados no PowerShell, dentro de `C:\dev\pomponios-barber` (`cd C:\dev\pomponios-barber`).
+
+| Quando | O que fazer |
+|---|---|
+| **Para usar o site** | 1. Ligar o banco: `.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres -l .local\manual-postgres.log -o "-h 127.0.0.1 -p 55434" -w start` (tem que aparecer `server started`)<br>2. Ligar o site: `.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000` (não feche a janela)<br>3. Abrir http://127.0.0.1:8000 (cliente) ou http://127.0.0.1:8000/painel (barbeiro) |
+| **Ao terminar e sempre antes de desligar ou reiniciar o Windows** | 1. Ctrl+C na janela do site<br>2. `powershell -ExecutionPolicy Bypass -File .\desligar.ps1` (faz o backup e desliga o banco; tem que aparecer `Cópia externa: ...` e `server stopped`) |
+| **Todo dia 1º do mês** | `.\.venv\Scripts\python.exe -m app.backup verificar` (com o banco desligado; tem que aparecer `Restauração OK`) |
+
+**Ordem importa:** primeiro o banco, depois o site. O site precisa do banco.
+
+**Se algo der errado:**
+- **Bloco vermelho "o backup FALHOU" no `desligar.ps1`:** o banco foi desligado normalmente e nada foi perdido. Guarde a mensagem de erro e resolva antes da próxima sessão.
+- **O site não abre:** confira o banco com `.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres status`. Se aparecer `no server running`, ligue o banco de novo.
+- **O Windows desligou com o banco ligado:** ligue o banco normalmente, que ele se recupera sozinho. Nunca apague o `postmaster.pid`.
+- **Testar "Esqueci minha senha":** o link aparece na janela do site, numa linha que começa com `Redefinição de senha solicitada`. Ainda não há envio de e-mail.
+
+**Regras fixas:**
+- Guarde a `BACKUP_PASSPHRASE` do `.env` num gerenciador de senhas. Sem ela, a cópia do OneDrive não pode ser aberta.
+- Use só `C:\dev\pomponios-barber`, nunca a pasta antiga do OneDrive.
+- Não apague `.local\` nem `%USERPROFILE%\Backups\`.
+- Os backups antigos são apagados sozinhos: ficam os 14 mais recentes no computador e os 30 mais recentes no OneDrive.
+
+Detalhes em [Operação diária](#operação-diária-postgresql-portátil-em-local).
+
 ## Estrutura
 
 | Caminho | Responsabilidade |
