@@ -152,7 +152,9 @@ function about() {
       el("div", { class: "about-copy" },
         sectionLabel("03", "Sobre"),
         el("h2", {}, "Conheça seu barbeiro"),
-        el("p", {}, "Na Pomponios Barber, você escolhe os serviços e reserva um horário para cuidar do cabelo e da barba."),
+        // Texto enviado pelo barbeiro (Kauã), sem alterações de conteúdo; só dividido em dois parágrafos.
+        el("p", {}, "Meu nome é Kauã, tenho 17 anos e a barbearia faz parte da minha história desde cedo. Comecei a cortar cabelo aos 14 anos, inspirado e incentivado pelo meu pai — que também é barbeiro. Ver ele em ação todos os dias era como enxergar o meu próprio futuro ao lado da minha maior referência."),
+        el("p", {}, "Foi com ele que dei os primeiros passos e construí a base de quem eu sou hoje. Sou profundamente apaixonado por essa profissão e tenho certeza de que onde estou hoje é apenas o começo do que ainda vamos conquistar."),
         el("div", { class: "about-detail" },
           el("h3", {}, "Cuidado no acabamento"),
           el("p", {}, "Do corte à finalização da barba, cada serviço tem seu tempo reservado na agenda.")),
