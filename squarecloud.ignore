@@ -1,0 +1,16 @@
+# Arquivos que NUNCA podem subir para a Square Cloud (lido pela CLI; o envio pelo painel não lê este arquivo,
+# por isso o DEPLOYMENT.md manda gerar o zip com "git archive", que só inclui arquivos versionados).
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+tests/
+*.dump
+*.dump.enc
+*.pem
+*.zip
+desligar.ps1

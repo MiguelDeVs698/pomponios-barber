@@ -5,7 +5,8 @@
 - **68 testes passaram** em 41,41 s, em PostgreSQL temporário (porta 55499).
 - Novos de unidade (falharam antes do código): IP do cliente (padrão ignora cabeçalhos; cabeçalho configurado com IPv4 e IPv6; valores inválidos, vazios ou listas recusados; aviso único no log sem IPs), envio pelo Resend com a chamada HTTP simulada (endereço, método, autorização, destinatário, remetente e link), sem chamada quando não há provedor, disponibilidade em produção com o Resend, e conversão do `DATABASE_URL` no formato da Render.
 - Novo de integração: falha no envio do e-mail mantém a mesma resposta para conta existente e inexistente. Este não foi executado antes da implementação.
-- Não verificado: envio real pelo Resend e o cabeçalho `True-Client-IP` na Render (dependem da contratação; ver DEPLOYMENT, Etapa 3, passo 7).
+- Troca para a Square Cloud (04/12/2026), 8 novos de unidade que falharam antes do código: certificado do banco lido de `DATABASE_CERT` (PEM, PEM numa linha e base64) e gravado com permissão 600, texto inválido recusado, sem certificado nenhum parâmetro TLS; `start.py` roda migração, seed e o servidor na porta da plataforma sem `proxy_headers`; diagnóstico de IP registra uma única vez e fica mudo desligado. Suíte completa em banco temporário: **76 passaram**.
+- Não verificado: envio real pelo Resend, conexão TLS com o certificado real, versão do Python e cabeçalho de IP na Square Cloud (dependem da contratação; ver DEPLOYMENT, Etapa 3).
 
 ## Backup automático (4 de dezembro de 2026, Claude Code)
 

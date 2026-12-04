@@ -4,7 +4,9 @@ O cadastro público sempre cria clientes. A criação administrativa exige acess
 
 Senhas usam Argon2id. Sessões expiram em oito horas. O cookie é HttpOnly, SameSite Lax e Secure em produção. O banco guarda somente o SHA-256 do token. Uma troca de senha revoga as sessões da conta. O login usa uma mensagem genérica e contadores PostgreSQL de 15 minutos por IP e por e-mail. A aplicação valida a origem exata de qualquer requisição de escrita, mesmo no login, e não habilita acesso entre origens.
 
-IP do cliente (`client_ip()` em `app/auth.py`): sem `CLIENT_IP_HEADER`, usa o IP da conexão. Com ele (na Render, `True-Client-IP`), usa o valor desse cabeçalho apenas se for um único IP válido; caso contrário, volta ao IP da conexão e registra um aviso no log uma vez por processo, sem IPs. O `X-Forwarded-For` não é usado porque o cliente pode forjar o início dele, o que permitiria escapar dos limites por IP. Os limites por e-mail continuam valendo mesmo assim.
+IP do cliente (`client_ip()` em `app/auth.py`): sem `CLIENT_IP_HEADER`, usa o IP da conexão. Com ele (na Square Cloud, o cabeçalho é descoberto no primeiro envio com `DIAGNOSTICO_IP=1`, que registra uma única vez os cabeçalhos de IP recebidos e deve ser desligado em seguida, pois o log contém IPs), usa o valor desse cabeçalho apenas se for um único IP válido; caso contrário, volta ao IP da conexão e registra um aviso no log uma vez por processo, sem IPs. O `X-Forwarded-For` não é usado porque o cliente pode forjar o início dele, o que permitiria escapar dos limites por IP. Os limites por e-mail continuam valendo mesmo assim.
+
+Banco em produção (`ssl_args()` em `app/db.py`): o certificado de cliente do PostgreSQL vem de `DATABASE_CERT` (nunca de arquivo versionado), é gravado na pasta temporária com permissão 600 e usado com `sslmode=verify-ca`. O pacote enviado à hospedagem é gerado com `git archive`, que só inclui arquivos versionados (sem `.env`, `.local` ou backups).
 
 E-mail (Resend): a chave `RESEND_API_KEY` fica só nas variáveis do provedor. Uma falha no envio não muda a resposta do pedido de redefinição, para não revelar contas.
 

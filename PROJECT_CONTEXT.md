@@ -59,7 +59,7 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 - Recuperação de senha por e-mail: implementada e testada em 04/12/2026 (migração `0002`), com envio pelo Resend implementado em 04/12/2026. Em produção fica indisponível até a conta do Resend ser criada e configurada (DEPLOYMENT, Etapa 5). A migração foi aplicada ao banco real em 04/12/2026, depois de backup (`%USERPROFILE%\Backups\pomponios-barber\20261204\pomponios-antes-0002.dump`) e de um ensaio numa cópia restaurada. As contagens de todas as tabelas ficaram idênticas.
 - Contatos oficiais (WhatsApp comercial e Instagram) não configurados no banco local.
 - Acessibilidade: auditoria automática (axe-core) e de teclado feitas; teste com leitor de tela pendente. Segurança revisada no código; LGPD depende da política de privacidade final com o proprietário.
-- Não publicado. Hospedagem escolhida (Render + Registro.br + Resend), nada contratado. Backups locais e externos (OneDrive, criptografados) funcionando desde 04/12/2026.
+- Não publicado. Hospedagem escolhida (Square Cloud + Registro.br + Resend; trocada da Render em 04/12/2026 pelo idioma e pela cobrança em reais), nada contratado. Backups locais e externos (OneDrive, criptografados) funcionando desde 04/12/2026.
 - Fase 4 da migração em observação até pelo menos 10/12/2026. Original no OneDrive e backups preservados.
 
 ### Confirmado pelo desenvolvedor

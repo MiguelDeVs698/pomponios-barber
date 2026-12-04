@@ -121,7 +121,7 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 - Se ele ficar confuso: "É o registro dos atendimentos. Pode servir para você controlar o movimento; quanto tempo você quer manter?"
 
 **F5. Você concorda com estes avisos na política de privacidade?**
-- Os dados ficam guardados num servidor nos **Estados Unidos** (Render).
+- Os dados ficam guardados num servidor da **Square Cloud** (empresa brasileira; o país dos servidores será confirmado com ela antes de publicar).
 - O e-mail de recuperação de senha é enviado por uma empresa de e-mails (Resend).
 - O pedido de exclusão do cadastro é feito pelo contato e você (ou o desenvolvedor) apaga manualmente.
 - Se ele ficar confuso: "É só ser transparente com o cliente sobre onde os dados ficam e quem ajuda a enviar os e-mails."
@@ -147,7 +147,7 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 **H2. As contas ficam no seu CPF ou num CNPJ?**
 - Se ele ficar confuso: "O dono do endereço do site é quem está no cadastro. Tem que ser você ou a sua empresa, para o endereço ser seu de verdade."
 
-**H3. Combinar o pagamento.** O desenvolvedor paga o teste de 7 dias (cerca de R$ 70, contando o endereço do site por 1 ano). Se ele decidir continuar depois do teste, quem paga a mensalidade (cerca de US$ 13 por mês, hoje uns R$ 80 com IOF) e a renovação anual do endereço (cerca de R$ 40)? Confirmar os preços no dia.
+**H3. Combinar o pagamento.** O desenvolvedor paga o teste de 7 dias (cerca de R$ 85, contando o endereço do site por 1 ano). Se ele decidir continuar depois do teste, quem paga a mensalidade (R$ 44,99 por mês, em reais, por Pix) e a renovação anual do endereço (cerca de R$ 40)? Confirmar os preços no dia.
 - Se ele ficar confuso: "O teste é por minha conta. Se você gostar e quiser continuar, o site tem um custo mensal, como um aluguel do computador que deixa o site ligado o dia todo, e um anual pelo nome do endereço."
 
 **H4. Qual e-mail da barbearia usar para criar as contas?** (pode ser um Gmail novo só para isso)

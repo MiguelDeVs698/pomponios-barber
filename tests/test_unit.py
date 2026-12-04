@@ -168,6 +168,86 @@ def test_client_ip_warns_when_configured_header_is_missing(monkeypatch, caplog):
     assert "10.0.0.1" not in warnings[0].getMessage()
 
 
+PEM = "-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----\n"
+
+
+def test_database_ssl_is_off_without_certificate(monkeypatch):
+    from app.db import ssl_args
+
+    monkeypatch.delenv("DATABASE_CERT", raising=False)
+    assert ssl_args() == {}
+
+
+@pytest.mark.parametrize("value", [
+    PEM,
+    PEM.replace("\n", "\\n"),  # painéis que guardam a variável numa linha só
+    __import__("base64").b64encode(PEM.encode()).decode(),
+])
+def test_database_certificate_from_environment_is_written_privately(monkeypatch, tmp_path, value):
+    import os
+    import stat
+
+    from app import db
+
+    monkeypatch.setenv("DATABASE_CERT", value)
+    monkeypatch.delenv("DATABASE_SSLMODE", raising=False)
+    monkeypatch.setattr(db, "CERT_PATH", tmp_path / "db-cert.pem")
+    args = db.ssl_args()
+    path = tmp_path / "db-cert.pem"
+    assert args == {"sslmode": "verify-ca", "sslcert": str(path), "sslkey": str(path), "sslrootcert": str(path)}
+    assert path.read_text() == PEM
+    if os.name != "nt":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600  # a libpq recusa chave legível por outros
+
+
+def test_database_certificate_rejects_garbage(monkeypatch, tmp_path):
+    from app import db
+
+    monkeypatch.setenv("DATABASE_CERT", "isto não é um certificado")
+    monkeypatch.setattr(db, "CERT_PATH", tmp_path / "db-cert.pem")
+    with pytest.raises(RuntimeError):
+        db.ssl_args()
+
+
+def test_start_runs_migrations_seed_then_server_on_platform_port(monkeypatch):
+    import start
+
+    calls = []
+    monkeypatch.setenv("PORT", "80")
+    monkeypatch.setattr(start.subprocess, "run", lambda args, check: calls.append(("run", args[1:])))
+    monkeypatch.setattr(start.uvicorn, "run", lambda app, **options: calls.append(("server", app, options)))
+    start.main()
+    assert calls[0] == ("run", ["-m", "alembic", "upgrade", "head"])
+    assert calls[1] == ("run", ["-m", "app.cli", "seed"])
+    assert calls[2][:2] == ("server", "main:app")
+    assert calls[2][2]["host"] == "0.0.0.0" and calls[2][2]["port"] == 80
+    assert calls[2][2]["proxy_headers"] is False  # o IP do cliente vem só de CLIENT_IP_HEADER
+
+
+def test_ip_diagnostic_logs_forwarding_headers_once(monkeypatch, caplog):
+    from app import auth
+
+    monkeypatch.setenv("DIAGNOSTICO_IP", "1")
+    monkeypatch.setattr(auth, "_diagnosed", False)
+    request = request_from("10.0.0.1", **{"x-forwarded-for": "203.0.113.7", "x-real-ip": "203.0.113.7"})
+    with caplog.at_level("WARNING", logger="uvicorn.error"):
+        auth.diagnose_ip(request)
+        auth.diagnose_ip(request)
+    messages = [record.getMessage() for record in caplog.records if "DIAGNOSTICO_IP" in record.getMessage()]
+    assert len(messages) == 1
+    assert "x-forwarded-for" in messages[0] and "x-real-ip" in messages[0] and "10.0.0.1" in messages[0]
+
+
+def test_ip_diagnostic_is_silent_when_off(monkeypatch, caplog):
+    from app import auth
+
+    monkeypatch.delenv("DIAGNOSTICO_IP", raising=False)
+    monkeypatch.setattr(auth, "_diagnosed", False)
+    with caplog.at_level("WARNING", logger="uvicorn.error"):
+        auth.diagnose_ip(request_from("10.0.0.1", **{"x-forwarded-for": "203.0.113.7"}))
+    assert not [record for record in caplog.records if "DIAGNOSTICO_IP" in record.getMessage()]
+
+
 @pytest.mark.parametrize("value", ["postgres://u:s@h:5432/b", "postgresql://u:s@h:5432/b",
                                    "postgresql+psycopg://u:s@h:5432/b"])
 def test_database_url_accepts_render_format(value):

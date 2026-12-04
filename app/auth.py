@@ -28,6 +28,24 @@ RESET_SENT = "Se esse e-mail estiver cadastrado, enviamos um link para criar uma
 
 log = logging.getLogger("uvicorn.error")
 _warned_missing_header = False
+_diagnosed = False
+FORWARDING_HEADERS = ("x-forwarded-for", "x-real-ip", "true-client-ip", "cf-connecting-ip",
+                      "x-client-ip", "forwarded", "fastly-client-ip", "x-cluster-client-ip")
+
+
+def diagnose_ip(request):
+    """Com DIAGNOSTICO_IP=1, registra UMA vez os cabeçalhos de IP recebidos.
+
+    Serve só para descobrir, no primeiro deploy, qual cabeçalho o proxy da hospedagem usa.
+    O log contém IPs (dado pessoal): ligue apenas enquanto só você acessa o site e desligue em seguida.
+    """
+    global _diagnosed
+    if _diagnosed or os.getenv("DIAGNOSTICO_IP") != "1":
+        return
+    _diagnosed = True
+    found = {name: request.headers.get(name) for name in FORWARDING_HEADERS if request.headers.get(name)}
+    log.warning("DIAGNOSTICO_IP: conexão de %s; cabeçalhos de IP recebidos: %s. Desligue DIAGNOSTICO_IP depois.",
+                request.client.host if request.client else "desconhecida", found or "nenhum")
 
 
 def client_ip(request):

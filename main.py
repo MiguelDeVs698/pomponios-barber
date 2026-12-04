@@ -24,6 +24,7 @@ app = FastAPI(title="Pomponios Barber", docs_url=None if PRODUCTION else "/docs"
 
 @app.middleware("http")
 async def security(request: Request, call_next):
+    auth.diagnose_ip(request)
     if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("origin") != ORIGIN:
         response = JSONResponse({"detail": "Origem da operação não autorizada."}, status_code=403)
     else:
