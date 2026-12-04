@@ -41,8 +41,9 @@ async def security(request: Request, call_next):
         )
     if PRODUCTION:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
-    if not request.url.path.startswith("/assets/"):
-        response.headers["Cache-Control"] = "no-store"
+    # Páginas e API: nunca guardar. Arquivos do site: guardar, mas conferir com o servidor (ETag)
+    # antes de usar, para que uma atualização apareça sem o visitante precisar apertar Ctrl+F5.
+    response.headers["Cache-Control"] = "no-cache" if request.url.path.startswith("/assets/") else "no-store"
     return response
 
 

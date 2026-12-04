@@ -305,3 +305,16 @@ def test_account_password_minimum_is_8_characters():
     assert Account(password="12345678", **data).password == "12345678"
     with pytest.raises(ValidationError):
         Account(password="1234567", **data)
+
+
+def test_assets_are_revalidated_so_updates_show_up():
+    from fastapi.testclient import TestClient
+
+    from main import app
+
+    client = TestClient(app)
+    first = client.get("/assets/public.js")
+    assert first.status_code == 200
+    assert first.headers["Cache-Control"] == "no-cache"  # guarda a cópia, mas confere antes de usar
+    again = client.get("/assets/public.js", headers={"If-None-Match": first.headers["ETag"]})
+    assert again.status_code == 304  # sem mudança: resposta vazia, barata
