@@ -54,7 +54,7 @@ def postgres():
 def db(postgres):
     with postgres.begin() as connection:
         connection.execute(text("TRUNCATE users, bookings, booking_items, booking_history, notifications, "
-                                "login_sessions, login_limits, settings, services, hours, blocks RESTART IDENTITY"))
+                                "login_sessions, login_limits, password_resets, settings, services, hours, blocks RESTART IDENTITY"))
     with Session(postgres) as session, session.begin():
         seed(session)
         seed(session)
