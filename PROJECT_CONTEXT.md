@@ -56,7 +56,7 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 - Expediente das 9h às 21h e janela de D+1 a D+14, conforme [BUSINESS_RULES.md](BUSINESS_RULES.md). O código ainda não foi conferido.
 
 ### Ausente ou pendente
-- Recuperação de senha por e-mail: não implementada. Só existe a troca de senha pelo perfil.
+- Recuperação de senha por e-mail: implementada e testada em 04/12/2026 (migração `0002`), mas **sem provedor de e-mail**. Em produção fica indisponível até a escolha do provedor (ROADMAP, item 12). A migração ainda não foi aplicada ao banco real.
 - Contatos oficiais (WhatsApp comercial e Instagram) não configurados no banco local.
 - Nenhuma auditoria formal de acessibilidade, de segurança ou de LGPD.
 - Não publicado. Sem hospedagem, domínio ou backups externos.

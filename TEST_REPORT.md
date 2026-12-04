@@ -1,5 +1,12 @@
 # Relatório de testes
 
+## Recuperação de senha (4 de dezembro de 2026, Claude Code)
+
+- **49 testes passaram** em 31,24 s, em PostgreSQL temporário (porta 55499), com a migração `0002`.
+- Novos: 7 de integração (troca de senha e fim das sessões, uso único, mesma resposta para e-mail inexistente, pedido novo invalida o anterior, expiração, limite por e-mail, 503 em produção sem provedor), 2 de unidade (link com `APP_ORIGIN` e token após `#`; disponibilidade) e 1 de navegador em 320 px.
+- Escritos antes do código (falharam primeiro). O teste de navegador encontrou um defeito na primeira versão: com `/conta` já aberta, abrir o link só alterava o `#` e o token não era lido. Corrigido com o evento `hashchange`.
+- Não verificado: auditoria axe-core das telas novas e o envio real de e-mail (sem provedor).
+
 ## Fluxos completos e celular (4 de dezembro de 2026, Claude Code)
 
 - **39 testes passaram** em 30,55 s, em um PostgreSQL temporário na porta 55499. O banco real (porta 55434) ficou desligado o tempo todo.

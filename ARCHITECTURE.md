@@ -7,7 +7,8 @@ O FastAPI serve HTML e JavaScript e expõe uma API REST na mesma origem. O front
 - `routes.py` expõe o catálogo, a área do cliente e as operações administrativas.
 - `agenda.py` controla datas, reservas, transições, totais e registros de auditoria.
 - `notifications.py` grava notificações na mesma transação do evento e prepara links manuais.
-- `cli.py` inicializa dados, cadastra o administrador e remove sessões e contadores expirados.
+- `cli.py` inicializa dados, cadastra o administrador e remove sessões, contadores e links de redefinição expirados.
+- `mailer.py` envia o link de redefinição de senha. Sem provedor configurado: em desenvolvimento, registra o link no log; em produção, o recurso fica indisponível.
 
 As operações que disputam a disponibilidade compartilham um lock transacional consultivo no PostgreSQL. A trava cobre leitura e gravação, inclusive edição de horários, bloqueios, intervalo e catálogo. A restrição GiST de exclusão impede sobreposições entre reservas ativas mesmo se houver inserção direta no banco. Um índice parcial único protege a regra de um reagendamento pendente por original. O isolamento é READ COMMITTED para que a consulta após a aquisição da trava veja as alterações já confirmadas.
 
@@ -16,6 +17,7 @@ Timestamps são armazenados como `timestamptz`, que representa um instante absol
 ```mermaid
 erDiagram
     USERS ||--o{ LOGIN_SESSIONS : autentica
+    USERS ||--o{ PASSWORD_RESETS : redefine
     USERS ||--o{ BOOKINGS : possui
     USERS ||--o{ BOOKING_HISTORY : altera
     USERS ||--o{ NOTIFICATIONS : recebe
