@@ -1,5 +1,12 @@
 # Relatório de testes
 
+## Backup automático (4 de dezembro de 2026, Claude Code)
+
+- **54 testes passaram** em 38,84 s, em PostgreSQL temporário (porta 55499).
+- Novos em `tests/test_backup.py` (falharam antes do código): ida e volta da criptografia, sal novo a cada arquivo, senha errada rejeitada, rotação que preserva arquivos fora do padrão e backup + restauração ponta a ponta (dump, cópia criptografada sem texto legível, restauração com contagens iguais).
+- Conferido: a verificação não deixa pastas `pomponios-verifica-*` nem processos do PostgreSQL.
+- `desligar.ps1`: sintaxe validada pelo parser do PowerShell; ainda não executado contra o banco real.
+
 ## Recuperação de senha (4 de dezembro de 2026, Claude Code)
 
 - **49 testes passaram** em 31,24 s, em PostgreSQL temporário (porta 55499), com a migração `0002`.

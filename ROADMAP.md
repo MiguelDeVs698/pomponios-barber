@@ -36,7 +36,7 @@ Legenda de status:
 | 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da Fase 4 e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
 | 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |
 | 10 | 🟡 Recuperação de senha | 04/12/2026: fluxo implementado e testado (token de uso único, 30 min, limites). Migração `0002` aplicada ao banco real com backup e ensaio prévio. **Pendente:** escolher o provedor de e-mail (junto do item 12) |
-| 11 | ⏳ Backups e teste de restauração | Backup automático externo e uma restauração completa testada e documentada em [DEPLOYMENT.md](DEPLOYMENT.md) |
+| 11 | 🟡 Backups e teste de restauração | 04/12/2026: `app/backup.py` e `desligar.ps1` implementados e testados (cópia local + OneDrive criptografado, rotação, verificação por restauração). **Pendente:** primeiro backup real e restauração dele; em produção, agendar e somar ao backup do provedor |
 | 12 | ⏳ Preparação para produção | Hospedagem e domínio aprovados pelo desenvolvedor, HTTPS, variáveis de produção, monitoramento e checklist de lançamento |
 | 13 | ⏳ Período experimental de sete dias | Sistema em produção com o barbeiro. Ao fim do período, feedback registrado e decisão de continuidade tomada |
 

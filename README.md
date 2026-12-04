@@ -79,11 +79,17 @@ A instalação atual em `C:\dev\pomponios-barber` usa o PostgreSQL portátil de 
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Para desligar, encerre o site com Ctrl+C e depois desligue o banco:
+Para desligar, encerre o site com Ctrl+C e depois rode o script que **faz o backup e desliga o banco**:
 
 ```powershell
-.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres -m fast -w stop
+powershell -ExecutionPolicy Bypass -File .\desligar.ps1
 ```
+
+O `-ExecutionPolicy Bypass` libera só esta execução, porque o Windows bloqueia scripts `.ps1` por padrão. O script guarda uma cópia local em `%USERPROFILE%\Backups\pomponios-barber\auto` (14 mais recentes) e uma cópia **criptografada** no OneDrive em `OneDrive\Backups\pomponios-barber` (30 mais recentes). Se o backup falhar, o banco é desligado mesmo assim e aparece um aviso em vermelho. A senha dos backups fica em `BACKUP_PASSPHRASE` no `.env`; guarde-a também num gerenciador de senhas, pois sem ela a cópia do OneDrive não pode ser aberta.
+
+Para testar a restauração do backup mais recente do OneDrive (numa cópia temporária, apagada ao final): `.\.venv\Scripts\python.exe -m app.backup verificar`. Faça isso pelo menos uma vez por mês.
+
+Para desligar **sem** backup: `.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres -m fast -w stop`.
 
 Para conferir o estado: `.\.local\pgsql\bin\pg_ctl.exe -D .local\manual-postgres status`.
 
