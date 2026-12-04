@@ -107,8 +107,12 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 
 ## Bloco F. Privacidade dos clientes (exigido por lei, a LGPD)
 
-**F1. Quem é o responsável pelos dados dos clientes: você (nome completo) ou uma empresa (nome e CNPJ)?**
-- Se ele ficar confuso: "A lei de proteção de dados obriga o site a dizer quem cuida das informações dos clientes, como nome, telefone e e-mail."
+**F1. Quem fica como responsável pelos dados dos clientes?** O Kauã tem 17 anos, então precisa ser um maior de idade ou uma empresa. Opções:
+- **o desenvolvedor** (já é o titular do domínio): os pedidos dos clientes sobre os dados chegam a ele, e ele responde por eles;
+- **o pai do Kauã** (nome completo): fica responsável e recebe esses pedidos;
+- **um CNPJ da barbearia**, se existir (nome e CNPJ).
+- O nome escolhido aparece na página de privacidade do site.
+- Se ele ficar confuso: "A lei de proteção de dados obriga o site a dizer quem cuida das informações dos clientes, como nome, telefone e e-mail. Como você ainda tem 17 anos, precisa ser um adulto ou uma empresa."
 
 **F2. Qual contato o cliente usa para pedir para ver, corrigir ou apagar os dados dele?** (WhatsApp ou e-mail)
 - Se ele ficar confuso: "Se um cliente quiser que você apague o cadastro dele, para onde ele manda o pedido?"
@@ -130,6 +134,11 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 
 ## Bloco G. Fotos, vídeos e visual
 
+**G0. A sua história no site.** Ler para ele o texto que já está em "Conheça seu barbeiro" (com nome e idade). Perguntar:
+- Você e seu pai estão de acordo em mostrar seu nome e sua idade no site?
+- Quer manter "tenho 17 anos" (vai precisar trocar no seu aniversário) ou prefere só "comecei aos 14 anos"?
+- Se ele ficar confuso: "O site é público, qualquer pessoa lê. Como você é menor de idade, é bom o seu pai concordar também."
+
 **G1. Você autoriza usar no site as fotos e os vídeos seus e do seu espaço que já estão lá?**
 - Se ele ficar confuso: "Como aparece o seu rosto, preciso da sua autorização para deixar público na internet."
 
@@ -144,13 +153,14 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 - Se ele ficar confuso: "É o endereço que o cliente digita ou que você coloca na bio do Instagram. Precisa estar livre; a gente confere no registro.br."
 - Anotar 2 ou 3 opções, em ordem de preferência.
 
-**H2. As contas ficam no seu CPF ou num CNPJ?**
-- Se ele ficar confuso: "O dono do endereço do site é quem está no cadastro. Tem que ser você ou a sua empresa, para o endereço ser seu de verdade."
+**H2. Explicar (já decidido):** o endereço do site e as contas ficam **no nome do desenvolvedor**, porque o Kauã tem 17 anos e não pode fechar esses contratos sozinho. Quando ele fizer 18 anos (ou se a barbearia tiver um CNPJ), o endereço pode ser **transferido para ele** pelo processo de transferência do Registro.br.
+- **Combinar por escrito**, numa mensagem de WhatsApp do desenvolvedor para o Kauã (e o pai, se possível), algo como: *"O domínio [endereço] é da Pomponios Barber. Ele está no meu nome só porque você ainda é menor de idade. Quando você pedir, depois dos 18 anos, eu transfiro para você."* Ele responde confirmando.
+- Se ele ficar confuso: "O endereço é seu, da barbearia. Só fica no meu nome por enquanto porque a lei pede um adulto para assinar. Quando você fizer 18, eu passo para você, e deixo isso escrito para você ficar tranquilo."
 
 **H3. Combinar o pagamento.** O desenvolvedor paga o teste de 7 dias (cerca de R$ 85, contando o endereço do site por 1 ano). Se ele decidir continuar depois do teste, quem paga a mensalidade (R$ 44,99 por mês, em reais, por Pix) e a renovação anual do endereço (cerca de R$ 40)? Confirmar os preços no dia.
 - Se ele ficar confuso: "O teste é por minha conta. Se você gostar e quiser continuar, o site tem um custo mensal, como um aluguel do computador que deixa o site ligado o dia todo, e um anual pelo nome do endereço."
 
-**H4. Qual e-mail da barbearia usar para criar as contas?** (pode ser um Gmail novo só para isso)
+**H4. A barbearia tem um e-mail?** (as contas de serviço ficam no e-mail do desenvolvedor; este e-mail pode servir de contato para os clientes, ver F2)
 
 ---
 

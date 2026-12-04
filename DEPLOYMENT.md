@@ -37,7 +37,7 @@ Use o [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md) ("iniciar a sessão de conversa
 - O `DATABASE_URL` pode ser colado como a Square Cloud mostra (`postgresql://...`).
 
 ### Etapa 2. Domínio no Registro.br
-1. Crie a conta em registro.br com o CPF/CNPJ do titular e ative a verificação em duas etapas.
+1. Crie a conta em registro.br com o CPF/CNPJ do titular e ative a verificação em duas etapas. **Titular: o desenvolvedor** (decisão de 04/12/2026; o barbeiro tem 17 anos). Transferência para ele depois dos 18 anos, combinada por escrito (ver [DIA_DO_LANCAMENTO.md](DIA_DO_LANCAMENTO.md)).
 2. Registre o domínio (cerca de R$ 40/ano) e pague por Pix ou boleto.
 3. Anote a renovação na agenda do dono: domínio vencido derruba o site e os e-mails.
 4. Ainda não mexa no DNS; os valores vêm da Square Cloud (Etapa 4) e do Resend (Etapa 5).
