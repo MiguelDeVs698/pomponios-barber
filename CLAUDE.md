@@ -54,9 +54,13 @@ Testes: use um banco isolado em `TEST_DATABASE_URL` e também em `DATABASE_URL` 
 ## Comunicação
 Português brasileiro, didático e direto. O desenvolvedor é estudante e quer aprender: explicar o *porquê* das decisões importantes.
 
+## Conversa com o barbeiro
+Quando o desenvolvedor disser **"iniciar a sessão de conversa"**, conduzir o [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md): uma pergunta por vez, com a explicação simples de cada uma. Salvar as respostas só em `C:\dev\respostas-barbeiro-AAAA-MM-DD.md` (fora do repositório) e não alterar o sistema sem autorização.
+
 ## Documentos
 | Arquivo | Conteúdo |
 |---|---|
+| [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md) | Perguntas para o barbeiro (contatos, catálogo, horários, regras, privacidade, publicação) |
 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Histórico, escopo do MVP, identidade visual, estado verificado |
 | [ROADMAP.md](ROADMAP.md) | Etapas, pendências, prioridades, futuro |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Módulos, concorrência, modelo de dados |
