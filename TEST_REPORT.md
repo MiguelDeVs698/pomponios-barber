@@ -19,7 +19,8 @@
 - **49 testes passaram** em 31,24 s, em PostgreSQL temporário (porta 55499), com a migração `0002`.
 - Novos: 7 de integração (troca de senha e fim das sessões, uso único, mesma resposta para e-mail inexistente, pedido novo invalida o anterior, expiração, limite por e-mail, 503 em produção sem provedor), 2 de unidade (link com `APP_ORIGIN` e token após `#`; disponibilidade) e 1 de navegador em 320 px.
 - Escritos antes do código (falharam primeiro). O teste de navegador encontrou um defeito na primeira versão: com `/conta` já aberta, abrir o link só alterava o `#` e o token não era lido. Corrigido com o evento `hashchange`.
-- Não verificado: auditoria axe-core das telas novas e o envio real de e-mail (sem provedor).
+- Não verificado: o envio real de e-mail (sem provedor).
+- **Acessibilidade (4/12, depois):** axe-core 4.10.3 (integridade SHA-512 conferida com o registro do npm; regras WCAG 2.0/2.1/2.2 A e AA), injetado pelo Playwright no Chrome com a CSP ignorada só na página de teste: **nenhuma violação** no login, em "Recuperar senha", em "Criar nova senha" (inclusive com a mensagem de erro) e na recuperação pelo painel, em 1366 e 390 px. Teclado: Enter abre a recuperação com o foco no campo de e-mail, e "Voltar para o login" devolve o foco ao botão "Esqueci minha senha". A mensagem de link inválido fica numa região `role="status"`. Leitor de tela **não** testado.
 
 ## Fluxos completos e celular (4 de dezembro de 2026, Claude Code)
 
