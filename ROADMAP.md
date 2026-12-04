@@ -37,7 +37,7 @@ Legenda de status:
 | 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |
 | 10 | 🟡 Recuperação de senha | 04/12/2026: fluxo implementado e testado (token de uso único, 30 min, limites). Migração `0002` aplicada ao banco real com backup e ensaio prévio. **Pendente:** escolher o provedor de e-mail (junto do item 12) |
 | 11 | 🟡 Backups e teste de restauração | 04/12/2026: `app/backup.py` e `desligar.ps1` implementados e testados (cópia local + OneDrive criptografado, rotação, verificação por restauração). Primeiro backup real feito com `desligar.ps1` e restaurado a partir do OneDrive com as contagens idênticas às do banco. **Pendente:** em produção, agendar e somar ao backup do provedor |
-| 12 | ⏳ Preparação para produção | Hospedagem e domínio aprovados pelo desenvolvedor, HTTPS, variáveis de produção, monitoramento e checklist de lançamento |
+| 12 | 🟡 Preparação para produção | 04/12/2026: escolhidos Render + Registro.br + Resend, **nada contratado**; passo a passo em [DEPLOYMENT.md](DEPLOYMENT.md). **Pendente:** decisões com o dono (domínio, titular das contas), preparação do código (IP via proxy, envio pelo Resend, configuração da Render) e contratação |
 | 13 | ⏳ Período experimental de sete dias | Sistema em produção com o barbeiro. Ao fim do período, feedback registrado e decisão de continuidade tomada |
 
 Nenhuma contratação, publicação ou exclusão de dados acontece sem autorização explícita.
