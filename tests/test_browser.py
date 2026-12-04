@@ -287,3 +287,128 @@ def test_mobile_booking_and_approval(request):
             admin.get_by_role("button", name="Sair", exact=True).click()
             expect(admin.get_by_role("heading", name="Painel administrativo")).to_be_visible()
             assert not errors
+
+
+@pytest.mark.skipif(os.getenv("RUN_BROWSER_TEST") != "1", reason="Teste de navegador opcional.")
+def test_refusal_approved_reschedule_and_admin_notifications(request):
+    """Cobre o que o teste anterior não cobre: recusa de um pedido novo, reagendamento
+    aprovado, notificações do barbeiro e as larguras de celular nas telas de agendamento."""
+    from datetime import timedelta
+
+    from playwright.sync_api import expect, sync_playwright
+
+    origin = request.getfixturevalue("browser_site")
+    tomorrow = (local_date() + timedelta(days=1)).isoformat()
+    with sync_playwright() as playwright:
+        options = {"executable_path": os.environ["BROWSER_EXECUTABLE"]} if os.getenv("BROWSER_EXECUTABLE") else {}
+        with playwright.chromium.launch(**options) as browser:
+            client = browser.new_page(viewport={"width": 320, "height": 740}, is_mobile=True, has_touch=True)
+            # Painel também no celular: o seletor "Seção do painel" é o menu do layout estreito.
+            admin = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+            errors = []
+
+            def console_error(message):
+                expected_auth = "/api/auth/me" in message.location.get("url", "") and "401" in message.text
+                if message.type == "error" and not expected_auth:
+                    errors.append(message.text)
+
+            for page in (client, admin):
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.on("console", console_error)
+
+            def phones(page, label):
+                for width in (320, 360, 390, 430):
+                    page.set_viewport_size({"width": width, "height": 740})
+                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (label, width)
+                page.set_viewport_size({"width": 320, "height": 740})
+
+            def open_notifications(page):
+                page.locator(".notifications summary").first.click()
+                expect(page.locator(".notification-panel")).to_be_visible()
+                return page.locator(".notification-panel")
+
+            def request_slot(hour):
+                client.get_by_label("Corte de cabelo", exact=False).check()
+                client.get_by_label("2. Escolha a data", exact=True).fill(tomorrow)
+                client.get_by_role("button", name="Ver horários disponíveis").click()
+                slot = client.get_by_role("button", name=hour, exact=True)
+                expect(slot).to_be_visible()
+                phones(client, "horários disponíveis")
+                slot.click()
+                client.get_by_role("button", name="Enviar solicitação").click()
+                expect(client.get_by_text("Solicitação enviada.", exact=False)).to_be_visible()
+
+            def decide(caption):
+                admin.reload()
+                admin.get_by_role("combobox", name="Seção do painel").select_option("pendentes")
+                admin.get_by_role("button", name=caption, exact=True).click()
+                admin.get_by_role("dialog").get_by_role("button", name=caption, exact=True).click()
+                expect(admin.get_by_text("Agendamento atualizado.")).to_be_visible()
+
+            # Cliente cria a conta e pede um horário pelo celular (320 px).
+            client.goto(origin + "/conta?agendar=1")  # mesmo destino do botão "Agendar meu horário" da home
+            client.get_by_role("button", name="Quero criar uma conta").click()
+            phones(client, "cadastro")
+            client.get_by_label("Nome completo").fill("Cliente Recusa")
+            client.get_by_label("WhatsApp com DDD").fill("(11) 90000-0005")
+            client.get_by_label("E-mail", exact=True).last.fill("recusa@example.com")
+            client.get_by_label("Senha", exact=True).fill(PASSWORD)
+            client.locator(".auth-card form").get_by_role("button", name="Criar conta").click()
+            expect(client.get_by_text("Conta criada.")).to_be_visible()
+            client.get_by_label("Senha", exact=True).fill(PASSWORD)
+            client.locator(".auth-card form").get_by_role("button", name="Entrar", exact=True).click()
+            phones(client, "conta logada")
+            request_slot("10:00")
+            phones(client, "pedido enviado")
+
+            # Barbeiro recebe a notificação do pedido novo e recusa.
+            admin.goto(origin + "/painel")
+            admin.get_by_label("E-mail", exact=True).fill("barbeiro@example.com")
+            admin.get_by_label("Senha", exact=True).fill(PASSWORD)
+            admin.get_by_role("button", name="Acessar painel", exact=True).click()
+            expect(admin.get_by_role("heading", name="Visão geral")).to_be_visible()
+            expect(open_notifications(admin)).to_contain_text("Novo pedido de horário.")
+            decide("Recusar")
+            expect(admin.get_by_text("Nenhum pedido aguardando análise")).to_be_visible()
+
+            # Cliente vê a recusa na notificação e no histórico; o horário 10:00 volta a ficar livre.
+            client.reload()
+            expect(open_notifications(client)).to_contain_text("Seu horário foi recusado.")
+            client.get_by_role("button", name="Fechar notificações").click()
+            client.get_by_role("button", name="Histórico", exact=True).click()
+            client.get_by_label("Filtrar por status").select_option("recusado")
+            expect(client.locator(".reservation .status")).to_have_text("Recusado")
+            phones(client, "histórico")
+            client.get_by_role("button", name="Agendar horário", exact=True).click()
+            request_slot("10:00")
+
+            # Barbeiro aprova; cliente pede reagendamento para 11:00; barbeiro aprova o reagendamento.
+            decide("Aprovar")
+            client.reload()
+            expect(client.locator(".reservation .status")).to_have_text("Confirmado")
+            client.locator("summary").filter(has_text="Solicitar reagendamento").click()
+            client.get_by_label("Data", exact=True).fill(tomorrow)
+            client.get_by_role("button", name="Ver horários disponíveis").click()
+            client.get_by_role("button", name="11:00", exact=True).click()
+            phones(client, "reagendamento")
+            client.get_by_role("button", name="Solicitar reagendamento", exact=True).click()
+            expect(client.get_by_text("Reagendamento solicitado.", exact=False)).to_be_visible()
+
+            admin.reload()
+            expect(open_notifications(admin)).to_contain_text("Novo pedido de reagendamento.")
+            decide("Aprovar")
+
+            # Original cancelado, novo confirmado às 11:00, notificação ao cliente.
+            client.reload()
+            expect(open_notifications(client)).to_contain_text("Seu reagendamento foi aprovado.")
+            client.get_by_role("button", name="Fechar notificações").click()
+            current = client.locator(".reservation").filter(has_text="Confirmado")
+            expect(current).to_contain_text("11:00")
+            client.get_by_role("button", name="Histórico", exact=True).click()
+            client.get_by_label("Filtrar por status").select_option("cancelado")
+            expect(client.locator(".reservation .status")).to_have_text("Cancelado")
+            phones(client, "histórico após reagendamento")
+
+            # Painel do barbeiro no celular.
+            phones(admin, "painel")
+            assert not errors
