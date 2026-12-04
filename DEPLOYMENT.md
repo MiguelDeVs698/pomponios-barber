@@ -7,7 +7,7 @@
 - Use TLS para uma conexão remota com PostgreSQL. Configure a política de conexão e CA requeridas pelo provedor.
 - Instale `requirements.txt`. Execute `python -m alembic upgrade head` e `python -m app.cli seed` como etapa única antes de iniciar os processos.
 - Crie o primeiro administrador em um terminal privado. Inicie o serviço com `python -m uvicorn main:app --host 0.0.0.0 --port PORTA --no-access-log`, substituindo PORTA.
-- Configure o proxy para sobrescrever cabeçalhos encaminhados e permita que o Uvicorn confie apenas nele. Isso também afeta a origem do IP usado na limitação de login.
+- Atrás de um proxy, configure `CLIENT_IP_HEADER` com o cabeçalho em que o proxy grava o IP real do cliente e que ele não deixa o cliente forjar (na Render, `True-Client-IP`). Esse IP é usado nos limites de cadastro, login e recuperação de senha.
 - Configure `/health/live` para checar o processo e `/health/ready` para checar a conexão e a inicialização do banco.
 - Monitore falhas HTTP, disponibilidade e uso de disco/conexões. Configure alertas privados e retenção de logs compatível com o piloto.
 - Execute `python -m app.cli clean-sessions` periodicamente para remover sessões e contadores expirados.
@@ -21,11 +21,11 @@ Decisão de 04/12/2026: hospedar o site e o banco na Render, registrar o domíni
 2. **Titular das contas:** o domínio fica no CPF ou CNPJ do dono do negócio. Hospedagem e e-mail, de preferência, numa conta de e-mail do negócio, com cartão do negócio.
 3. **Contatos oficiais e política de privacidade** (ROADMAP, itens 9 e 6). A política precisa informar que os dados ficam em servidores fora do Brasil (Render).
 
-### Etapa 1. Preparação do código (Claude Code, sem custo, antes de publicar)
-- **IP real dos clientes:** na Render, o site fica atrás de um proxy. Sem configurar o Uvicorn para ler o IP encaminhado pelo proxy, todos os clientes parecem vir do mesmo endereço e os limites de login e cadastro por IP bloqueiam todo mundo de uma vez.
-- **Envio de e-mail pelo Resend** em `app/mailer.py` (`send_password_reset` e `available`), lendo a chave de `RESEND_API_KEY`. Sem isso, "Esqueci minha senha" fica indisponível em produção.
-- **Configuração da Render** (comandos de build, pré-deploy e início; checagem em `/health/ready`) e a versão do Python fixada.
-- Testes completos, revisão de segurança e commit/merge na `main` (com sua autorização).
+### Etapa 1. Preparação do código ✅ (04/12/2026)
+- **IP real dos clientes:** na Render, o site fica atrás de um proxy e, sem ajuste, todos os clientes pareceriam vir do mesmo IP (os limites de cadastro e login bloqueariam todo mundo de uma vez). A função `client_ip()` lê o IP do cabeçalho indicado em `CLIENT_IP_HEADER` (na Render, `True-Client-IP`), aceita só um IP válido e, sem a variável, usa o IP da conexão. O `X-Forwarded-For` não é usado porque, segundo relatos da comunidade, o proxy da Render não remove o valor enviado pelo cliente, que poderia forjar IPs para escapar dos limites.
+- **Envio pelo Resend** em `app/mailer.py`, pela API HTTP com a biblioteca padrão do Python (sem dependência nova), usando `RESEND_API_KEY` e `MAIL_FROM`. Se o envio falhar, a resposta ao cliente não muda e o erro vai para o log sem o e-mail.
+- **Render:** `.python-version` fixa o Python 3.14 (a mesma série do ambiente local), e o `DATABASE_URL` pode ser colado no formato da Render (`postgresql://` ou `postgres://`); o sistema converte para o driver psycopg sozinho.
+- Ainda com autorização: merge na `main` perto do lançamento.
 
 ### Etapa 2. Domínio no Registro.br
 1. Crie a conta em registro.br com o CPF/CNPJ do titular e ative a verificação em duas etapas.
@@ -37,23 +37,26 @@ Decisão de 04/12/2026: hospedar o site e o banco na Render, registrar o domíni
 1. Crie a conta na Render (de preferência entrando com o GitHub do projeto) e ative a verificação em duas etapas.
 2. **Banco:** crie um PostgreSQL no plano Basic, na região mais próxima do Brasil disponível (confira na tela; prefira os EUA, costa leste). Anote a **Internal Database URL**.
 3. **Site:** crie um Web Service ligado ao repositório `pomponios-barber`, branch `main`, **na mesma região do banco**, plano Starter.
-4. **Comandos** (os valores exatos ficam prontos na Etapa 1):
+4. **Comandos:**
    - Build: `pip install -r requirements.txt`
    - Pré-deploy: `python -m alembic upgrade head && python -m app.cli seed`
-   - Início: `python -m uvicorn main:app --host 0.0.0.0 --port $PORT --no-access-log` (mais as opções de proxy da Etapa 1)
+   - Início: `python -m uvicorn main:app --host 0.0.0.0 --port $PORT --no-access-log`
    - Health check: `/health/ready`
+   - Python: lido do arquivo `.python-version` (não é preciso configurar `PYTHON_VERSION`).
 5. **Variáveis de ambiente** (aba Environment; nunca no repositório):
 
    | Variável | Valor |
    |---|---|
-   | `DATABASE_URL` | a Internal Database URL, trocando o início `postgresql://` (ou `postgres://`) por `postgresql+psycopg://` |
+   | `DATABASE_URL` | a Internal Database URL, colada como a Render mostra |
    | `APP_ENV` | `production` |
    | `APP_ORIGIN` | `https://seu-dominio.com.br` (sem barra no fim). Antes do domínio, use o endereço `https://...onrender.com` da Render |
-   | `PYTHON_VERSION` | a mesma versão usada localmente (definida na Etapa 1) |
+   | `CLIENT_IP_HEADER` | `True-Client-IP` |
    | `RESEND_API_KEY` | chave da Etapa 5 |
+   | `MAIL_FROM` | `Pomponios Barber <nao-responda@seu-dominio.com.br>` (Etapa 5) |
 
 6. Faça o primeiro deploy e acompanhe os logs. Abra `https://...onrender.com/health/ready`: tem que responder `{"status":"ready"}`.
-7. **Crie o administrador (barbeiro)** pelo Shell do serviço na Render: `python -m app.cli admin`. A senha é digitada ali, nunca enviada por chat ou e-mail.
+7. **Confira o IP dos clientes:** abra o site, entre numa conta e veja os logs da Render. Se aparecer o aviso `CLIENT_IP_HEADER=True-Client-IP configurado, mas a requisição chegou sem um IP válido`, a Render não está enviando esse cabeçalho: **não abra o site para clientes** e revise a configuração (o cabeçalho de IP, o `CLIENT_IP_HEADER` e o código) antes de seguir. Sem o aviso, está funcionando.
+8. **Crie o administrador (barbeiro)** pelo Shell do serviço na Render: `python -m app.cli admin`. A senha é digitada ali, nunca enviada por chat ou e-mail.
 
 ### Etapa 4. Ligar o domínio ao site
 1. Na Render, em Custom Domains, adicione `seu-dominio.com.br` e `www.seu-dominio.com.br`. A Render mostra os registros de DNS necessários.
@@ -65,7 +68,8 @@ Decisão de 04/12/2026: hospedar o site e o banco na Render, registrar o domíni
 1. Crie a conta no Resend (plano gratuito: 3.000 e-mails/mês, 100/dia) com verificação em duas etapas.
 2. Adicione o domínio. O Resend mostra registros DNS (SPF e DKIM) que provam que você é dono do domínio; crie-os no Registro.br e aguarde a verificação.
 3. Gere uma chave de API com permissão só de envio e cole em `RESEND_API_KEY` na Render. A chave não vai para o chat, o código ou o `.env` versionado.
-4. Teste "Esqueci minha senha" com o seu e-mail e confira a chegada (veja também a caixa de spam).
+4. Em `MAIL_FROM`, use um endereço do domínio verificado, por exemplo `Pomponios Barber <nao-responda@seu-dominio.com.br>`. O endereço não precisa existir como caixa de entrada.
+5. Teste "Esqueci minha senha" com o seu e-mail e confira a chegada (veja também a caixa de spam).
 
 ### Etapa 6. Antes de abrir para clientes
 - Percorra no celular, no endereço final: cadastro, agendamento, aprovação, recusa, cancelamento, reagendamento, notificações e recuperação de senha.

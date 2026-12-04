@@ -1,5 +1,12 @@
 # Relatório de testes
 
+## Preparação para produção, Etapa 1 (4 de dezembro de 2026, Claude Code)
+
+- **68 testes passaram** em 41,41 s, em PostgreSQL temporário (porta 55499).
+- Novos de unidade (falharam antes do código): IP do cliente (padrão ignora cabeçalhos; cabeçalho configurado com IPv4 e IPv6; valores inválidos, vazios ou listas recusados; aviso único no log sem IPs), envio pelo Resend com a chamada HTTP simulada (endereço, método, autorização, destinatário, remetente e link), sem chamada quando não há provedor, disponibilidade em produção com o Resend, e conversão do `DATABASE_URL` no formato da Render.
+- Novo de integração: falha no envio do e-mail mantém a mesma resposta para conta existente e inexistente. Este não foi executado antes da implementação.
+- Não verificado: envio real pelo Resend e o cabeçalho `True-Client-IP` na Render (dependem da contratação; ver DEPLOYMENT, Etapa 3, passo 7).
+
 ## Backup automático (4 de dezembro de 2026, Claude Code)
 
 - **54 testes passaram** em 38,84 s, em PostgreSQL temporário (porta 55499).

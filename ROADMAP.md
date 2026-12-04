@@ -35,9 +35,9 @@ Legenda de status:
 | 7 | ✅ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Concluída em 03/12/2026 (fases 0 a 3). A Fase 4 é um período de observação, ver seção 6 |
 | 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da Fase 4 e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
 | 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |
-| 10 | 🟡 Recuperação de senha | 04/12/2026: fluxo implementado e testado (token de uso único, 30 min, limites). Migração `0002` aplicada ao banco real com backup e ensaio prévio. **Pendente:** escolher o provedor de e-mail (junto do item 12) |
+| 10 | 🟡 Recuperação de senha | 04/12/2026: fluxo implementado e testado (token de uso único, 30 min, limites). Migração `0002` aplicada ao banco real com backup e ensaio prévio. Envio pelo Resend implementado. **Pendente:** criar a conta no Resend e configurar as variáveis (junto do item 12) |
 | 11 | 🟡 Backups e teste de restauração | 04/12/2026: `app/backup.py` e `desligar.ps1` implementados e testados (cópia local + OneDrive criptografado, rotação, verificação por restauração). Primeiro backup real feito com `desligar.ps1` e restaurado a partir do OneDrive com as contagens idênticas às do banco. **Pendente:** em produção, agendar e somar ao backup do provedor |
-| 12 | 🟡 Preparação para produção | 04/12/2026: escolhidos Render + Registro.br + Resend, **nada contratado**; passo a passo em [DEPLOYMENT.md](DEPLOYMENT.md). **Pendente:** decisões com o dono (domínio, titular das contas), preparação do código (IP via proxy, envio pelo Resend, configuração da Render) e contratação |
+| 12 | 🟡 Preparação para produção | 04/12/2026: escolhidos Render + Registro.br + Resend, **nada contratado**; passo a passo em [DEPLOYMENT.md](DEPLOYMENT.md). Etapa 1 (código) concluída: IP do cliente via `CLIENT_IP_HEADER`, envio pelo Resend, `.python-version` e `DATABASE_URL` no formato da Render. **Pendente:** decisões com o dono (domínio, titular das contas), contratação e as etapas 2 a 6 |
 | 13 | ⏳ Período experimental de sete dias | Sistema em produção com o barbeiro. Ao fim do período, feedback registrado e decisão de continuidade tomada |
 
 Nenhuma contratação, publicação ou exclusão de dados acontece sem autorização explícita.
@@ -59,7 +59,7 @@ A numeração dos arquivos difere das descrições do briefing:
 
 ## 4. Recuperação de senha (pendente antes da produção)
 
-O fluxo está pronto (ver [SECURITY.md](SECURITY.md)). Falta selecionar um provedor de e-mail e implementar o envio em `app/mailer.py` (`send_password_reset` e `available`). O restante do código não muda.
+O fluxo está pronto (ver [SECURITY.md](SECURITY.md)), com envio pelo Resend implementado em `app/mailer.py`. Falta criar a conta no Resend, verificar o domínio e configurar `RESEND_API_KEY` e `MAIL_FROM` (DEPLOYMENT, Etapa 5).
 
 ## 5. Futuro (fora do MVP)
 
