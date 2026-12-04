@@ -7,3 +7,4 @@ psycopg[binary]>=3.2.10,<4
 argon2-cffi>=23.1,<26
 python-dotenv>=1.1,<2
 tzdata>=2025.1
+cryptography>=44,<50
