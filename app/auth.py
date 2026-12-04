@@ -1,4 +1,6 @@
 import hashlib
+import ipaddress
+import logging
 import os
 import secrets
 from datetime import timedelta
@@ -22,6 +24,33 @@ COOKIE = "pomponios_session"
 SESSION_AGE = 8 * 3600
 RESET_AGE = 30 * 60
 RESET_SENT = "Se esse e-mail estiver cadastrado, enviamos um link para criar uma nova senha."
+
+
+log = logging.getLogger("uvicorn.error")
+_warned_missing_header = False
+
+
+def client_ip(request):
+    """IP usado nos limites de tentativas.
+
+    Atrás de um proxy (Render), a conexão vem do proxy. CLIENT_IP_HEADER indica o cabeçalho em que o
+    proxy grava o IP verdadeiro (ex.: True-Client-IP). O X-Forwarded-For não é usado porque o cliente
+    pode forjar o início dele. Valores que não sejam um único IP válido são ignorados.
+    """
+    fallback = request.client.host if request.client else "local"
+    header = os.getenv("CLIENT_IP_HEADER", "").strip()
+    if not header:
+        return fallback
+    try:
+        return str(ipaddress.ip_address(request.headers.get(header, "").strip()))
+    except ValueError:
+        global _warned_missing_header
+        if not _warned_missing_header:
+            # Uma vez por processo e sem IPs: serve para confirmar a configuração no primeiro deploy.
+            _warned_missing_header = True
+            log.warning("CLIENT_IP_HEADER=%s configurado, mas a requisição chegou sem um IP válido nele; "
+                        "usando o IP da conexão. Confira a configuração do proxy.", header)
+        return fallback
 
 
 def digest(value):
@@ -64,7 +93,7 @@ def save_profile(db):
 
 @router.post("/register", status_code=201)
 def register(body: Account, request: Request, db=Depends(database, scope="function")):
-    ip = request.client.host if request.client else "local"
+    ip = client_ip(request)
     if not login_attempt(db, f"register:{ip}", 10):
         db.commit()
         raise HTTPException(429, "Muitos cadastros em pouco tempo. Tente novamente em alguns minutos.")
@@ -89,7 +118,7 @@ def login_attempt(db, key, limit):
 @router.post("/login")
 def login(body: Credentials, request: Request, response: Response, db=Depends(database, scope="function")):
     email = body.email.lower()
-    ip = request.client.host if request.client else "local"
+    ip = client_ip(request)
     if not login_attempt(db, f"ip:{ip}", 40) or not login_attempt(db, f"account:{email}", 8):
         db.commit()
         raise HTTPException(429, "Muitas tentativas. Tente novamente em alguns minutos.")
@@ -151,7 +180,7 @@ def forgot_password(body: ResetRequest, request: Request, db=Depends(database, s
     if not mailer.available():
         raise HTTPException(503, "Recuperação de senha indisponível no momento. Fale com a barbearia.")
     email = body.email.lower()
-    ip = request.client.host if request.client else "local"
+    ip = client_ip(request)
     if not login_attempt(db, f"reset-ip:{ip}", 10) or not login_attempt(db, f"reset:{email}", 3):
         db.commit()
         raise HTTPException(429, "Muitos pedidos em pouco tempo. Tente novamente em alguns minutos.")
@@ -163,14 +192,18 @@ def forgot_password(body: ResetRequest, request: Request, db=Depends(database, s
         db.add(PasswordReset(digest=digest(token), user_id=user.id,
                              expires=now() + timedelta(seconds=RESET_AGE)))
         db.flush()
-        mailer.send_password_reset(user.email, token)
+        try:
+            mailer.send_password_reset(user.email, token)
+        except Exception as error:  # noqa: BLE001
+            # A resposta continua igual: um erro aqui revelaria que o e-mail está cadastrado.
+            log.error("Falha ao enviar o e-mail de redefinição de senha (%s).", type(error).__name__)
     return {"message": RESET_SENT}
 
 
 @router.post("/reset", status_code=204)
 def reset_password(body: NewPassword, request: Request, response: Response,
                    db=Depends(database, scope="function")):
-    ip = request.client.host if request.client else "local"
+    ip = client_ip(request)
     if not login_attempt(db, f"reset-try:{ip}", 20):
         db.commit()
         raise HTTPException(429, "Muitas tentativas. Tente novamente em alguns minutos.")

@@ -309,9 +309,23 @@ def test_password_reset_requests_are_limited_per_email(clients, outbox):
     assert forgot(client, "alvo@example.com").status_code == 429
 
 
+def test_password_reset_send_failure_does_not_reveal_account(clients, monkeypatch):
+    client, _ = clients
+    enter(client)
+
+    def broken(email, token):
+        raise OSError("Resend fora do ar")
+
+    monkeypatch.setattr("app.mailer.send_password_reset", broken)
+    known, unknown = forgot(client), forgot(client, "ninguem@example.com")
+    assert known.status_code == unknown.status_code == 202
+    assert known.json() == unknown.json()
+
+
 def test_password_reset_unavailable_in_production_without_provider(clients, monkeypatch):
     client, _ = clients
     enter(client)
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
     monkeypatch.setenv("APP_ENV", "production")
     known, unknown = forgot(client), forgot(client, "ninguem@example.com")
     assert known.status_code == unknown.status_code == 503

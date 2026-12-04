@@ -15,9 +15,17 @@ def now():
     return datetime.now(timezone.utc)
 
 
+def database_url(value):
+    # Provedores como a Render entregam "postgresql://" ou "postgres://"; o SQLAlchemy precisa do driver psycopg.
+    for prefix in ("postgres://", "postgresql://"):
+        if value.startswith(prefix):
+            return "postgresql+psycopg://" + value[len(prefix):]
+    return value
+
+
 @lru_cache
 def engine():
-    url = os.environ.get("DATABASE_URL", "")
+    url = database_url(os.environ.get("DATABASE_URL", ""))
     if not url.startswith("postgresql+psycopg://"):
         raise RuntimeError("Configure DATABASE_URL com postgresql+psycopg://")
     return create_engine(url, pool_pre_ping=True, isolation_level="READ COMMITTED")
