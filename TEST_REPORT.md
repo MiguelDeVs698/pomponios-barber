@@ -1,5 +1,15 @@
 # Relatório de testes
 
+## Home nova, segurança e acessibilidade (3 de dezembro de 2026, noite)
+
+- **38 testes passaram** (um novo: limite de cadastros por endereço; o teste de cabeçalhos agora também verifica `Permissions-Policy` e `Cross-Origin-Opener-Policy`).
+- Página inicial sem rolagem horizontal em 320, 390, 768, 1024, 1440 e 1920 px e sem erros de console.
+- **axe-core 4.10.3** (regras WCAG 2.0/2.1/2.2 A e AA), executado pelo Playwright no Chrome: nenhuma violação em `/`, `/conta`, `/painel` (deslogado e logado) e `/privacidade`, em 1366 e 390 px. Corrigido: contraste dos números decorativos de "Como funciona" (1,4:1).
+- Teclado na home: o link "Ir para o conteúdo" é o primeiro foco e funciona; todos os elementos focáveis mostram contorno (os vídeos ganharam contorno próprio). Leitor de tela **não** testado.
+- `pip-audit` nas dependências instaladas: nenhuma vulnerabilidade conhecida.
+- **Cuidado:** se a saída de um script que executa `pg_ctl start` for canalizada (`| Select-Object` etc.), o PowerShell espera o processo do PostgreSQL e a execução parece travada.
+
+
 ## Revalidação de 3 de dezembro de 2026 (Claude Code, após migração para `C:\dev`)
 
 Ambiente: Windows 11, Python 3.14.10, PostgreSQL 18.6 (portátil, `.local\pgsql`), FastAPI 0.165.1, Starlette 1.10.0, SQLAlchemy 2.0.58, psycopg 3.3.9, pytest 9.2.0, Playwright 1.65.3 com o Chrome instalado (`BROWSER_EXECUTABLE`).

@@ -64,6 +64,8 @@ def test_public_shell_and_security():
             response = client.get(route)
             assert response.status_code == 200
             assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+            assert "camera=()" in response.headers["permissions-policy"]
+            assert response.headers["cross-origin-opener-policy"] == "same-origin"
         assert client.post("/api/auth/login", headers={"Origin": "https://example.com"}).status_code == 403
 
 

@@ -40,7 +40,9 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 
 ### Verificado pelo Claude Code
 - Projeto em `C:\dev\pomponios-barber` desde 03/12/2026 (migração na seção 6 do [ROADMAP.md](ROADMAP.md)). A pasta antiga no OneDrive não deve ser usada.
-- **37 testes aprovados**, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)). Permanece o aviso de depreciação do Starlette (TestClient com httpx).
+- **Home redesenhada** (`frontend/assets/public.js` e seção "Página inicial" do `site.css`): abertura com dados reais, serviços em formato de cardápio, "Como funciona", Sobre com fotos emolduradas, vídeos lado a lado, horários agrupados e chamada final. As demais páginas não mudaram. Uma versão alternativa (player único) está guardada em `git stash`.
+- Auditorias de segurança e acessibilidade feitas em 03/12/2026 (ver ROADMAP itens 5 e 6).
+- **38 testes aprovados**, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)). Permanece o aviso de depreciação do Starlette (TestClient com httpx).
 - Restrições de sobreposição, status e expediente testadas funcionalmente em uma restauração isolada.
 - Stack conforme `requirements.txt`: FastAPI, SQLAlchemy, Alembic, psycopg 3 e Argon2.
 - A migração inicial cria a restrição GiST que impede reservas ativas sobrepostas.

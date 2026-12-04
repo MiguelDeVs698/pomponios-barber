@@ -60,7 +60,11 @@ def save_profile(db):
 
 
 @router.post("/register", status_code=201)
-def register(body: Account, db=Depends(database, scope="function")):
+def register(body: Account, request: Request, db=Depends(database, scope="function")):
+    ip = request.client.host if request.client else "local"
+    if not login_attempt(db, f"register:{ip}", 10):
+        db.commit()
+        raise HTTPException(429, "Muitos cadastros em pouco tempo. Tente novamente em alguns minutos.")
     user = User(**body.model_dump(exclude={"password"}), password_hash=passwords.hash(body.password))
     db.add(user)
     save_profile(db)

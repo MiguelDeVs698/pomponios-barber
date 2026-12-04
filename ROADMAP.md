@@ -16,7 +16,8 @@ Legenda de status:
 | Regras de reserva, aprovação, cancelamento e reagendamento | 📋 Documentadas em [BUSINESS_RULES.md](BUSINESS_RULES.md) |
 | Notificações internas e links `wa.me` com mensagem preenchida | 📋 Relatado |
 | Redesign da Fase 2 (site, conta, painel) | 📋 Relatado, commit `001c55c` |
-| Suíte de testes: 37 aprovados, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)) | ✅ 03/12/2026 |
+| Suíte de testes: 38 aprovados, incluindo o navegador ([TEST_REPORT.md](TEST_REPORT.md)) | ✅ 03/12/2026 |
+| Redesign da página inicial (Claude Code) | ✅ 03/12/2026, validado em 320–1920 px |
 | Restrições do banco (sobreposição, status, expediente) testadas em restauração isolada | ✅ 03/12/2026 |
 | Documentação permanente (`CLAUDE.md`, `PROJECT_CONTEXT.md`, este roadmap) | ✅ 03/12/2026 |
 | Migração para `C:\dev\pomponios-barber` (fases 0 a 3) | ✅ 03/12/2026, ver seção 6 |
@@ -29,8 +30,8 @@ Legenda de status:
 | 2 | ✅ Revalidar os testes | Concluído em 03/12/2026: 37 aprovados, aviso do Starlette registrado no TEST_REPORT |
 | 3 | ⏳ Validar o redesign por completo | Cadastro, agendamento, aprovação, recusa, cancelamento, reagendamento e notificações conferidos no navegador, sem erros no console |
 | 4 | ⏳ Validação mobile | Fluxos principais usáveis em 320, 360, 390 e 430 px, sem rolagem horizontal |
-| 5 | ⏳ Auditoria de acessibilidade | Revisão WCAG 2.2 AA (teclado, contraste, leitores de tela) com violações corrigidas ou registradas |
-| 6 | ⏳ Auditoria de segurança e LGPD | Revisão de autenticação, autorização, entradas, cabeçalhos, segredos, logs e dados pessoais. Política de privacidade coerente com a prática |
+| 5 | ✅ Auditoria de acessibilidade (automática e teclado) | 03/12/2026: axe-core 4.10.3 (WCAG 2.2 AA) sem violações em todas as páginas, em 1366 e 390 px; teclado verificado na home. **Pendente:** teste com leitor de tela (NVDA) |
+| 6 | 🟡 Auditoria de segurança e LGPD | 03/12/2026: código revisado e corrigido (ver [SECURITY.md](SECURITY.md)). **Pendente:** finalizar a política de privacidade com o proprietário (contato público e retenção) |
 | 7 | ✅ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Concluída em 03/12/2026 (fases 0 a 3). A Fase 4 é um período de observação, ver seção 6 |
 | 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da Fase 4 e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
 | 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |

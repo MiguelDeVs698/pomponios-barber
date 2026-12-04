@@ -53,6 +53,13 @@ def test_login_limit_persists_after_unsuccessful_response(clients):
     assert client.post("/api/auth/login", json=body).status_code == 429
 
 
+def test_registration_limit_per_address(clients):
+    client, _ = clients
+    for index in range(10):
+        assert register(client, f"cadastro{index}@example.com").status_code == 201
+    assert register(client, "cadastro-extra@example.com").status_code == 429
+
+
 def test_booking_and_notifications(clients):
     client, admin = clients
     enter(client)
