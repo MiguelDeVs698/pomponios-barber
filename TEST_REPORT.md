@@ -5,7 +5,7 @@
 - **54 testes passaram** em 38,84 s, em PostgreSQL temporário (porta 55499).
 - Novos em `tests/test_backup.py` (falharam antes do código): ida e volta da criptografia, sal novo a cada arquivo, senha errada rejeitada, rotação que preserva arquivos fora do padrão e backup + restauração ponta a ponta (dump, cópia criptografada sem texto legível, restauração com contagens iguais).
 - Conferido: a verificação não deixa pastas `pomponios-verifica-*` nem processos do PostgreSQL.
-- `desligar.ps1`: sintaxe validada pelo parser do PowerShell; ainda não executado contra o banco real.
+- `desligar.ps1` executado no banco real: backup local e cópia criptografada no OneDrive criados, banco desligado normalmente. `python -m app.backup verificar` restaurou a cópia do OneDrive com as mesmas contagens do banco (3 usuários, 3 reservas, 13 tabelas) e apagou a cópia temporária.
 
 ## Recuperação de senha (4 de dezembro de 2026, Claude Code)
 
