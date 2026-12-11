@@ -127,7 +127,8 @@ function withForgot(login) {
     holder.replaceChildren(view);
     view.querySelector("input").focus();
   }, "text-button");
-  login.append(forgot);
+  // Logo depois do formulário, para "Esqueci minha senha" ficar junto do botão Entrar.
+  login.querySelector("form").after(forgot);
   return holder;
 }
 

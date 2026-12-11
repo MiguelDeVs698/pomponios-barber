@@ -250,6 +250,9 @@ input[aria-invalid="true"] { border-color: var(--error); }
 .auth-card form > button[type="submit"] { width: 100%; }
 .auth-card .section-nav { display: grid; grid-template-columns: 1fr 1fr; }
 .auth-card .section-nav button { width: 100%; justify-content: center; }
+/* "Esqueci minha senha" e "Quero criar uma conta": um embaixo do outro, logo abaixo do botão Entrar. */
+.auth-card .stack > .text-button { display: flex; width: fit-content; }
+.auth-card .stack > .text-button + .text-button { margin-top: 0; }
 .auth-back { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .4rem; }
 .password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .5rem; }
 .password-field > button { margin-top: 1.85rem; padding-inline: .6rem; min-width: 4.5rem; }
