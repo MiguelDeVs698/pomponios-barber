@@ -163,8 +163,32 @@ legend { font-weight: 650; }
   .menu-toggle { display: inline-block; }
   .admin-layout .section-nav { display: none; }
   .admin-layout .section-picker { display: grid; }
-  #nav { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: .5rem; }
-  .menu-toggle[aria-expanded="false"] + #nav { display: none; }
+  /* Menu do celular: abre deslizando em vez de aparecer de uma vez. O padding com margem negativa
+     dá espaço para o contorno de foco dos links, que o overflow cortaria. */
+  #nav {
+    --menu-ease: cubic-bezier(.2, .7, .2, 1);
+    flex-basis: calc(100% + 1rem); padding: .5rem; margin-inline: -.5rem; border-top: 0;
+    /* Linha de cima alinhada ao logo, sem contar o padding extra. */
+    background: linear-gradient(var(--line), var(--line)) .5rem 0 / calc(100% - 1rem) 1px no-repeat;
+    max-height: 20rem; overflow: hidden;
+    transition: max-height 340ms var(--menu-ease), padding 340ms var(--menu-ease), margin-top 340ms var(--menu-ease),
+      visibility 0s;
+  }
+  #nav > * { transition: opacity 260ms ease, transform 340ms var(--menu-ease); }
+  #nav > :nth-child(2) { transition-delay: 30ms; }
+  #nav > :nth-child(3) { transition-delay: 60ms; }
+  #nav > :nth-child(4) { transition-delay: 90ms; }
+  #nav > :nth-child(5) { transition-delay: 120ms; }
+  #nav > :nth-child(6) { transition-delay: 150ms; }
+  #nav > :nth-child(n+7) { transition-delay: 180ms; }
+  /* Fechado: altura zero e invisível só depois da animação, para os links saírem da ordem do Tab. */
+  .menu-toggle[aria-expanded="false"] + #nav {
+    max-height: 0; padding-block: 0; margin-top: -.65rem; visibility: hidden;
+    transition: max-height 260ms var(--menu-ease), padding 260ms var(--menu-ease), margin-top 260ms var(--menu-ease),
+      visibility 0s linear 260ms;
+  }
+  .menu-toggle[aria-expanded="false"] + #nav > * { opacity: 0; transform: translateY(-.4rem); transition-delay: 0s; }
+  .menu-toggle[aria-expanded="true"] { border-color: var(--accent); }
 }
 @media (max-width: 37rem) {
   .footer { display: grid; }
