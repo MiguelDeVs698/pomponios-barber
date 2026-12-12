@@ -318,3 +318,43 @@ def test_assets_are_revalidated_so_updates_show_up():
     assert first.headers["Cache-Control"] == "no-cache"  # guarda a cópia, mas confere antes de usar
     again = client.get("/assets/public.js", headers={"If-None-Match": first.headers["ETag"]})
     assert again.status_code == 304  # sem mudança: resposta vazia, barata
+
+
+# O proxy da Square Cloud troca o Cache-Control dos arquivos por 31 dias e guarda à parte a cópia
+# pedida com "Origin" (todo import de módulo). Só um endereço novo por versão faz a atualização chegar.
+@pytest.mark.parametrize("page", ["/", "/conta", "/painel"])
+def test_pages_load_scripts_and_styles_from_a_versioned_address(page):
+    from fastapi.testclient import TestClient
+
+    from main import ASSET_VERSION, app
+
+    client = TestClient(app)
+    html = client.get(page).text
+    assert f'src="/assets/{ASSET_VERSION}/site.js"' in html
+    assert f'href="/assets/{ASSET_VERSION}/site.css"' in html
+    assert 'src="/assets/site.js"' not in html
+    for name in ("site.js", "booking.js", "site.css"):  # os imports relativos do site.js seguem a versão
+        versioned = client.get(f"/assets/{ASSET_VERSION}/{name}")
+        assert versioned.status_code == 200
+        assert versioned.content == client.get(f"/assets/{name}").content
+
+
+def test_privacy_page_loads_styles_from_the_versioned_address():
+    from fastapi.testclient import TestClient
+
+    from main import ASSET_VERSION, app
+
+    html = TestClient(app).get("/privacidade").text
+    assert f'href="/assets/{ASSET_VERSION}/site.css"' in html
+
+
+def test_asset_version_changes_when_any_file_changes(tmp_path):
+    from main import asset_version
+
+    (tmp_path / "images").mkdir()
+    (tmp_path / "site.js").write_text("console.log(1)")
+    (tmp_path / "images" / "marca.webp").write_bytes(b"\x00\x01")
+    first = asset_version(tmp_path)
+    assert first == asset_version(tmp_path)  # mesmo conteúdo, mesma versão
+    (tmp_path / "images" / "marca.webp").write_bytes(b"\x00\x02")
+    assert asset_version(tmp_path) != first

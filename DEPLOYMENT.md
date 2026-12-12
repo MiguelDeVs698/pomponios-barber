@@ -145,7 +145,8 @@ Por que o `.cmd`: no Windows 11, o "Executar com o PowerShell" do menu não libe
 - Marque os itens da seção "Antes do piloto" abaixo.
 
 ### Depois do lançamento
-- **Atualizar o site:** gere um zip novo com `git archive` (Etapa 3, passo 5) e envie pelo painel; as migrações rodam no início. Crie um snapshot manual antes de mudanças no banco.
+- **Atualizar o site:** crie um snapshot manual do banco; gere um zip novo com `git archive` (Etapa 3, passo 5), com a data no nome, e envie pela opção **Commit** da aplicação, no caminho `/` (raiz). Depois **reinicie a aplicação**: o Commit só troca os arquivos, e o código Python antigo continua na memória até reiniciar. As migrações rodam no início. Guarde o zip anterior para voltar atrás.
+- **Por que os arquivos do site têm a versão no endereço (`/assets/<versão>/site.js`):** o proxy da Square Cloud troca o `Cache-Control` dos arquivos por 31 dias e guarda à parte a cópia pedida com o cabeçalho `Origin` (todo import de módulo JS), sem apagá-la no Commit. Comprovado em 12/12/2026: navegadores recebiam o `booking.js` do lançamento enquanto o servidor já tinha o novo. O `main.py` calcula a versão pelo conteúdo de `frontend/assets/` ao iniciar; o HTML (que não é guardado) aponta para ela. Para conferir, num navegador limpo, se o arquivo novo chega: veja o endereço do `site.js` no código-fonte da página.
 - **Acompanhar:** logs da aplicação e `/health/ready`.
 - **Pagar em dia:** plano mensal (pelo Pix, renove manualmente antes do vencimento) e domínio anual. Plano vencido tira o site do ar.
 - **Ainda não verificado na Square Cloud** (confirmar no primeiro envio): a versão do Python usada em `VERSION=recommended` e a conexão TLS com o certificado real.

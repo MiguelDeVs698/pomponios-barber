@@ -1,10 +1,11 @@
+import hashlib
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -13,6 +14,28 @@ from app import auth, routes
 from app.db import engine
 
 FRONTEND = Path(__file__).resolve().parent / "frontend"
+
+
+def asset_version(directory):
+    """Impressão digital do conteúdo dos arquivos do site: muda sempre que qualquer um muda."""
+    digest = hashlib.sha256()
+    for path in sorted(item for item in Path(directory).rglob("*") if item.is_file()):
+        digest.update(path.relative_to(directory).as_posix().encode() + b"\0")
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+# Endereço novo a cada versão (/assets/<versão>/...): o proxy da hospedagem guarda os arquivos por
+# 31 dias sem conferir, e só um endereço nunca visto garante que a atualização chegue aos visitantes.
+# Os imports relativos do site.js (./booking.js etc.) herdam a mesma versão.
+ASSET_VERSION = asset_version(FRONTEND / "assets")
+
+
+def page(name):
+    html = (FRONTEND / name).read_text(encoding="utf-8")
+    for asset in ("site.js", "site.css"):
+        html = html.replace(f'"/assets/{asset}"', f'"/assets/{ASSET_VERSION}/{asset}"')
+    return html
 PRODUCTION = os.getenv("APP_ENV") == "production"
 ORIGIN = os.getenv("APP_ORIGIN", "http://127.0.0.1:8000").rstrip("/")
 if PRODUCTION and (urlsplit(ORIGIN).scheme != "https" or not urlsplit(ORIGIN).hostname):
@@ -77,16 +100,18 @@ def ready():
 for router in (routes.catalog, auth.router, routes.customer, routes.manage):
     app.include_router(router)
 
+app.mount(f"/assets/{ASSET_VERSION}", StaticFiles(directory=FRONTEND / "assets"), name="assets-versioned")
 app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
+PAGES = {"index.html": page("index.html"), "privacidade.html": page("privacidade.html")}
 
 
 @app.get("/privacidade", include_in_schema=False)
 def privacy():
-    return FileResponse(FRONTEND / "privacidade.html")
+    return HTMLResponse(PAGES["privacidade.html"])
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/conta", include_in_schema=False)
 @app.get("/painel", include_in_schema=False)
 def site():
-    return FileResponse(FRONTEND / "index.html")
+    return HTMLResponse(PAGES["index.html"])

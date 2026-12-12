@@ -1,5 +1,11 @@
 # Relatório de testes
 
+## Arquivos do site com a versão no endereço (12 de dezembro de 2026, Claude Code)
+
+- **85 testes passaram** em 80,59 s, nenhum pulado, em PostgreSQL temporário (porta 55499), incluindo os dois de navegador, que agora carregam o site pelo endereço versionado.
+- Novos de unidade, que falharam antes do código: `/`, `/conta` e `/painel` apontam para `/assets/<versão>/site.js` e `site.css`, e esse endereço serve o mesmo conteúdo (inclusive `booking.js`, importado de forma relativa); `/privacidade` usa o CSS versionado; a versão muda quando qualquer arquivo de `frontend/assets/` muda.
+- Motivo, verificado no site no ar: com o cabeçalho `Origin` (enviado em todo import de módulo), o proxy da Square Cloud servia o `booking.js` de 11/12; sem ele, o de 12/12. Um Chrome limpo montava o cartão pendente com 3 botões.
+
 ## Botões do pedido pendente e notificações lidas (Claude Code)
 
 - **80 testes passaram** em 76,78 s, nenhum pulado, em PostgreSQL temporário (porta 55499), incluindo os dois de navegador (Chrome instalado, via `BROWSER_EXECUTABLE`).
