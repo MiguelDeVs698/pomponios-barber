@@ -144,8 +144,9 @@ def reschedule(booking_id: int, body: Slot, user=Depends(current), db=Depends(da
 
 @customer.get("/notifications")
 def notifications(user=Depends(current), db=Depends(database, scope="function")):
-    rows = db.scalars(select(Notification).where(Notification.user_id == user.id)
-                      .order_by(Notification.read, Notification.id.desc()))
+    # Só as não lidas: marcada como lida, a notificação sai da lista, mas continua no banco.
+    rows = db.scalars(select(Notification).where(Notification.user_id == user.id, ~Notification.read)
+                      .order_by(Notification.id.desc()))
     return [fields(row, "id", "booking_id", "message", "created_at", "read") for row in rows]
 
 

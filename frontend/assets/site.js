@@ -228,12 +228,11 @@ function notifications(user) {
         const event = item.message.toLowerCase();
         const symbol = /reagend/.test(event) ? "repeat" : /cancel|recus/.test(event) ? "close"
           : /confirm|aprov/.test(event) ? "check" : "calendar";
-        return el("article", { class: "notification-item" + (item.read ? "" : " unread") }, icon(symbol),
+        return el("article", { class: "notification-item unread" }, icon(symbol),
           el("div", {}, el("strong", {}, item.message), el("small", {}, dateTime(item.created_at)),
             el("div", { class: "actions" },
-              link("Ver agendamento #" + item.booking_id, base + "?reserva=" + item.booking_id),
-              item.read ? el("small", {}, "Lida") : mark), message));
-      }) : [emptyState("Nenhuma notificação", "As atualizações dos seus agendamentos aparecem aqui.")]));
+              link("Ver agendamento #" + item.booking_id, base + "?reserva=" + item.booking_id), mark), message));
+      }) : [emptyState("Nenhuma notificação nova", "As atualizações dos seus agendamentos aparecem aqui.")]));
     } catch (error) {
       delete list.dataset.rows;
       list.replaceChildren(el("p", { class: "error" }, error.message));

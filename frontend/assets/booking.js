@@ -150,7 +150,8 @@ export function bookingForm({ shop, services, original, manual, saved }) {
 }
 
 const adminActions = {
-  pendente: [["confirmado", "Aprovar"], ["recusado", "Recusar"], ["cancelado", "Cancelar"]],
+  // Pedido pendente: só aprovar ou recusar. "Cancelar" é para horários já aprovados.
+  pendente: [["confirmado", "Aprovar"], ["recusado", "Recusar"]],
   confirmado: [["cancelado", "Cancelar"], ["concluido", "Concluir"], ["ausente", "Marcar ausência"]]
 };
 

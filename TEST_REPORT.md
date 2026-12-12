@@ -1,5 +1,11 @@
 # Relatório de testes
 
+## Botões do pedido pendente e notificações lidas (Claude Code)
+
+- **80 testes passaram** em 76,78 s, nenhum pulado, em PostgreSQL temporário (porta 55499), incluindo os dois de navegador (Chrome instalado, via `BROWSER_EXECUTABLE`).
+- Alterados antes do código, e falharam com ele: integração (notificação marcada como lida deixa de ser listada em `/api/notifications`) e navegador (pedido pendente no painel mostra Aprovar e Recusar, sem Cancelar; ao marcar como lida, a notificação some e aparece "Nenhuma notificação nova").
+- As notificações lidas continuam no banco; só deixam de ser listadas. O servidor continua aceitando "pendente → cancelado", usado pelo cliente para desistir do pedido.
+
 ## Preparação para produção, Etapa 1 (4 de dezembro de 2026, Claude Code)
 
 - **68 testes passaram** em 41,41 s, em PostgreSQL temporário (porta 55499).

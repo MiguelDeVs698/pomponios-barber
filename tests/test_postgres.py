@@ -79,7 +79,8 @@ def test_booking_and_notifications(clients):
     assert alert["booking_id"] == key and not alert["read"]
     assert client.patch(f"/api/notifications/{alert['id']}").status_code == 404
     assert admin.patch(f"/api/notifications/{alert['id']}").status_code == 204
-    assert admin.get("/api/notifications").json()[0]["read"]
+    # Lida deixa de ser listada (para o cliente e para o barbeiro), mas não é apagada.
+    assert alert["id"] not in [row["id"] for row in admin.get("/api/notifications").json()]
     assert status(client, key, "confirmado").status_code == 403
     assert status(admin, key, "confirmado").status_code == 200
     assert reservation(client, "10:15").status_code == 409
