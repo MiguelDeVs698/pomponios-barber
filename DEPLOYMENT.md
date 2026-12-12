@@ -12,9 +12,11 @@
 - Monitore falhas HTTP, disponibilidade e uso de disco/conexões. Configure alertas privados e retenção de logs compatível com o piloto.
 - Execute `python -m app.cli clean-sessions` periodicamente para remover sessões e contadores expirados.
 
-## Passo a passo escolhido: Square Cloud + Registro.br + Resend
+## Passo a passo escolhido: Square Cloud + Registro.br + Cloudflare (DNS) + Resend
 
-Decisão de 04/12/2026: hospedar o site e o banco na **Square Cloud** (empresa brasileira, painel em português, cobrança em reais por Pix ou cartão), registrar o domínio no Registro.br e enviar e-mails pelo Resend (plano gratuito). A Render, escolhida antes, foi trocada pela Square Cloud por causa do idioma e da cobrança em dólar. **Nada foi contratado ainda.** As telas dos serviços mudam com o tempo; onde este guia diz "confira na tela", siga o que o serviço mostrar.
+Decisão de 04/12/2026: hospedar o site e o banco na **Square Cloud** (empresa brasileira, painel em português, cobrança em reais por Pix ou cartão), registrar o domínio no Registro.br e enviar e-mails pelo Resend (plano gratuito). A Render, escolhida antes, foi trocada pela Square Cloud por causa do idioma e da cobrança em dólar. As telas dos serviços mudam com o tempo; onde este guia diz "confira na tela", siga o que o serviço mostrar.
+
+**Publicado em 11–12/12/2026:** site em `https://pomponios.com.br`. Domínio no Registro.br, no nome do desenvolvedor; DNS na **Cloudflare** (plano grátis, conta do desenvolvedor), porque a Square Cloud pede um CNAME na raiz do domínio, o que o DNS do Registro.br não oferece; Square Cloud Standard; Resend verificado.
 
 ### Custo
 | Item | Valor | Pagamento |
@@ -40,7 +42,9 @@ Use o [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md) ("iniciar a sessão de conversa
 1. Crie a conta em registro.br com o CPF/CNPJ do titular e ative a verificação em duas etapas. **Titular: o desenvolvedor** (decisão de 04/12/2026; o barbeiro tem 17 anos). Transferência para ele depois dos 18 anos, combinada por escrito (ver [DIA_DO_LANCAMENTO.md](DIA_DO_LANCAMENTO.md)).
 2. Registre o domínio (cerca de R$ 40/ano) e pague por Pix ou boleto.
 3. Anote a renovação na agenda do dono: domínio vencido derruba o site e os e-mails.
-4. Ainda não mexa no DNS; os valores vêm da Square Cloud (Etapa 4) e do Resend (Etapa 5).
+4. **Mova o DNS para a Cloudflare:** crie a conta (plano grátis, verificação em duas etapas), adicione o domínio e, no Registro.br, troque os servidores DNS pelos dois que a Cloudflare indicar (feito em 11/12/2026: `damon.ns.cloudflare.com` e `itzel.ns.cloudflare.com`). A ativação leva de minutos a um dia; a Cloudflare avisa por e-mail. Conferir: `Resolve-DnsName seu-dominio.com.br -Type NS`.
+5. A Cloudflare cria sozinha três registros que dizem que o domínio não usa e-mail (MX `.`, TXT `v=spf1 -all` e `_dmarc` com `p=reject`). **Mantenha-os:** eles impedem e-mails falsos em nome da barbearia e não atrapalham o Resend (Etapa 5).
+6. Os demais registros vêm da Square Cloud (Etapa 4) e do Resend (Etapa 5) e são criados **na Cloudflare**, não no Registro.br.
 
 ### Etapa 3. Banco e site na Square Cloud
 1. Crie a conta em squarecloud.app e ative a verificação em duas etapas.
@@ -80,25 +84,57 @@ Use o [ROTEIRO_BARBEIRO.md](ROTEIRO_BARBEIRO.md) ("iniciar a sessão de conversa
    - o cabeçalho certo é o que traz **exatamente o IP do celular** e que o proxy da Square Cloud não deixa o visitante forjar (o Claude Code ajuda a testar isso);
    - preencha `CLIENT_IP_HEADER` com o nome dele, **apague** `DIAGNOSTICO_IP` (o log tem IPs, que são dados pessoais) e reinicie;
    - se nenhum cabeçalho servir, **não abra o site para clientes**: pergunte ao suporte da Square Cloud "qual cabeçalho HTTP traz o IP real do visitante e se o proxy sobrescreve o X-Forwarded-For enviado pelo cliente".
+   - **Resultado (11/12/2026):** `CLIENT_IP_HEADER=CF-Connecting-IP`. Testado: a Cloudflare recusa com 403 um `CF-Connecting-IP` forjado pelo visitante; o `True-Client-IP` é forjável e não deve ser usado.
 10. **Crie a conta do barbeiro no painel**, do seu computador, com ele ao lado (ele digita a própria senha). No PowerShell (as variáveis valem só nesta janela e não alteram o `.env`):
     ```powershell
     cd C:\dev\pomponios-barber
-    $env:DATABASE_URL = Read-Host "Cole a URL de conexão do banco"
-    $env:DATABASE_CERT = Get-Clipboard   # copie antes o certificado com o comando do passo 4
+    $env:DATABASE_CERT = (Get-Clipboard) -join ""   # copie antes o valor de DATABASE_CERT no painel da Square Cloud
+    $env:DATABASE_URL = Read-Host "Cole a URL de conexão do banco"   # colar com o botão direito
+    [bool]$env:DATABASE_URL; $env:DATABASE_URL -match '127\.0\.0\.1|localhost'; [bool]$env:DATABASE_CERT
     .\.venv\Scripts\python.exe -m app.cli admin
     ```
-    Feche a janela do PowerShell no fim.
+    **Só rode a última linha se a checagem mostrar `True`, `False`, `True`** (tem URL, não é o banco local, tem certificado). Com a URL vazia, o app cai no `.env` e grava no banco **local**. Feche a janela do PowerShell no fim.
+
+### Tarefas manuais no banco de produção
+Para qualquer script que precise da URL e do certificado do banco da Square Cloud (como os bloqueios de almoço de 12/12/2026), prefira um par de arquivos fora do repositório, em `C:\dev`:
+- um `.ps1` que pede cada valor na tela, faz a checagem `True`/`False`/`True` acima e só então roda o script;
+- um `.cmd` ao lado, aberto com **dois cliques**, que roda `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\dev\arquivo.ps1"` seguido de `pause`.
+
+Por que o `.cmd`: no Windows 11, o "Executar com o PowerShell" do menu não libera scripts, e a política padrão do Windows os bloqueia. A janela fecha na hora, sem mostrar o erro. O `.cmd` libera só aquela janela, sem mudar a configuração do Windows.
 
 ### Etapa 4. Ligar o domínio ao site
-1. Na aplicação, em domínio personalizado, adicione `seu-dominio.com.br` (e `www`, se o painel permitir). A Square Cloud mostra os registros de DNS necessários.
-2. No Registro.br, no DNS do domínio (modo avançado), crie exatamente os registros mostrados.
-3. Aguarde a propagação (minutos a algumas horas). O certificado HTTPS é emitido automaticamente.
-4. Troque `APP_ORIGIN` para `https://seu-dominio.com.br` e reinicie. Se `APP_ORIGIN` não for exatamente o endereço do navegador, todas as gravações (login, agendamento) são recusadas com "Origem da operação não autorizada".
+1. Na aplicação, em **Configurações → Network**, adicione `seu-dominio.com.br` (sem `https://` e sem `www`). A Square Cloud mostra os registros de DNS necessários.
+2. Na Cloudflare (**DNS → Records → Add record**), crie exatamente os registros mostrados. Em 12/12/2026 foram 4:
+
+   | Tipo | Nome | Valor | Proxy |
+   |---|---|---|---|
+   | CNAME | `@` | `cname.squareweb.app` | ligado (nuvem laranja) |
+   | TXT | `_cf-custom-hostname` | valor único mostrado pela Square | — |
+   | TXT | `_acme-challenge` | 1º valor mostrado pela Square | — |
+   | TXT | `_acme-challenge` | 2º valor mostrado pela Square (o mesmo nome repetido é normal) | — |
+
+   Na Cloudflare, digite só a parte curta do nome; ela completa com o domínio.
+3. Aguarde a propagação (em 12/12/2026, poucos minutos). O certificado HTTPS é emitido automaticamente. Teste `https://seu-dominio.com.br/health/ready`.
+4. Troque `APP_ORIGIN` para `https://seu-dominio.com.br` e reinicie. Se `APP_ORIGIN` não for exatamente o endereço do navegador, todas as gravações (login, agendamento) são recusadas com "Origem da operação não autorizada". Ao editar, apague o campo inteiro antes de colar: na primeira tentativa, um valor errado fez o app recusar as gravações em todos os endereços.
+5. **Conferir sem gravar nada:** um POST numa rota que só aceita GET passa pela trava de origem antes de chegar à rota.
+   ```powershell
+   curl.exe -s -o NUL -w "%{http_code}" -X POST -H "Origin: https://seu-dominio.com.br" https://seu-dominio.com.br/health/ready
+   ```
+   `405` = origem aceita (certo); `403` = recusada. Com `Origin` do endereço `squareweb.app`, o certo é `403`.
+6. O `www` **não** está configurado. Para ativá-lo, cadastre-o também na Square Cloud antes de criar o registro na Cloudflare.
 
 ### Etapa 5. E-mail pelo Resend
 1. Crie a conta no Resend (plano gratuito: 3.000 e-mails/mês, 100/dia) com verificação em duas etapas.
-2. Adicione o domínio. O Resend mostra registros DNS (SPF e DKIM); crie-os no Registro.br e aguarde a verificação.
-3. Gere uma chave de API só de envio e cole em `RESEND_API_KEY` na Square Cloud. A chave não vai para o chat, o código ou o `.env` versionado.
+2. Em **Domains → Add Domain**, adicione o domínio (região **São Paulo, sa-east-1**). O Resend mostra os registros DNS; crie-os **na Cloudflare**, sem usar a configuração automática, e clique em **Verify**. Em 12/12/2026 foram 3:
+
+   | Tipo | Nome | Valor | Proxy |
+   |---|---|---|---|
+   | TXT | `resend._domainkey` | chave DKIM mostrada pelo Resend (`p=MIGf...`) | — |
+   | CNAME | `rsend` | `rsend-sae1.forge.rmta.net` | **desligado** (nuvem cinza) |
+   | CNAME | `send` | `send.forge.rmta.net` | **desligado** (nuvem cinza) |
+
+   A Cloudflare liga o proxy por padrão em CNAMEs: desligue antes de salvar, ou a verificação falha. Os três registros padrão da Etapa 2 continuam: o envio sai por `send.seu-dominio.com.br` e é assinado com DKIM do domínio, o que satisfaz o DMARC.
+3. Em **API Keys**, gere uma chave com permissão **Sending access**, restrita ao domínio, e cole direto em `RESEND_API_KEY` na Square Cloud. A chave não vai para o chat, o código ou o `.env` versionado.
 4. Em `MAIL_FROM`, use um endereço do domínio verificado, por exemplo `Pomponios Barber <nao-responda@seu-dominio.com.br>`.
 5. Reinicie e teste "Esqueci minha senha" com o seu e-mail (confira também o spam).
 

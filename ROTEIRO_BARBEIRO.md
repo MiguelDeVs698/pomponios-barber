@@ -71,7 +71,8 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 
 **C2. Você tem horário fixo de almoço ou pausa?** Se sim, em quais dias e horários?
 - Hoje: nenhuma pausa.
-- Se ele ficar confuso: "Se você almoça todo dia do meio-dia à uma, o site deixa de oferecer esse horário para os clientes."
+- Se ele ficar confuso: "Se você almoça todo dia do meio-dia à uma, a gente bloqueia esse horário e o site deixa de oferecê-lo para os clientes."
+- Atenção: o sistema ainda **não tem pausa fixa por dia da semana**. O almoço é feito com bloqueios na agenda, criados dia a dia pelo painel ou em lote por script (ver ROADMAP).
 
 **C3. Quer um intervalo entre um cliente e outro (para limpar, descansar)?** Quantos minutos?
 - Hoje: zero (um cliente logo depois do outro).

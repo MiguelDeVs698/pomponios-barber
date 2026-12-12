@@ -31,14 +31,16 @@ Legenda de status:
 | 3 | ✅ Validar o redesign por completo | 04/12/2026: todos os fluxos cobertos por testes automatizados no Chrome, sem erros no console ([TEST_REPORT.md](TEST_REPORT.md)). **Pendente:** avaliação visual pelo proprietário |
 | 4 | ✅ Validação mobile | 04/12/2026: fluxos de cliente e barbeiro em 320, 360, 390 e 430 px, sem rolagem horizontal (teste automatizado) |
 | 5 | ✅ Auditoria de acessibilidade (automática e teclado) | 03/12/2026: axe-core 4.10.3 (WCAG 2.2 AA) sem violações em todas as páginas, em 1366 e 390 px; teclado verificado na home. **Pendente:** teste com leitor de tela (NVDA) |
-| 6 | 🟡 Auditoria de segurança e LGPD | 03/12/2026: código revisado e corrigido (ver [SECURITY.md](SECURITY.md)). **Pendente:** finalizar a política de privacidade com o proprietário (contato público e retenção) |
+| 6 | ✅ Auditoria de segurança e LGPD | 03/12/2026: código revisado e corrigido (ver [SECURITY.md](SECURITY.md)). 11/12/2026: política de privacidade com responsável, contato e prazos (commit `6cab588`), combinada com o proprietário |
 | 7 | ✅ Migração segura para fora do OneDrive (`C:\dev\pomponios-barber`) | Concluída em 03/12/2026 (fases 0 a 3). A Fase 4 é um período de observação, ver seção 6 |
 | 8 | ⏳ Limpeza segura de arquivos temporários (`.local/`) | Só depois da Fase 4 e com autorização. Inventário do que será removido. Banco ativo e capturas preservados |
-| 9 | ⏳ Configurar os contatos oficiais | WhatsApp comercial, Instagram e texto de contato, informados pelo barbeiro e exibidos no site |
-| 10 | 🟡 Recuperação de senha | 04/12/2026: fluxo implementado e testado (token de uso único, 30 min, limites). Migração `0002` aplicada ao banco real com backup e ensaio prévio. Envio pelo Resend implementado. **Pendente:** criar a conta no Resend e configurar as variáveis (junto do item 12) |
+| 9 | ✅ Configurar os contatos oficiais | 11/12/2026: contatos, catálogo e expediente (seg–sáb, 10h–21h) aplicados em produção e conferidos em `/api/shop` e `/servicos` |
+| 10 | ✅ Recuperação de senha | 04/12/2026: fluxo implementado e testado (token de uso único, 30 min, limites). 12/12/2026: Resend verificado e variáveis configuradas; e-mail de teste chegou na caixa de entrada (relatado pelo desenvolvedor) |
 | 11 | 🟡 Backups e teste de restauração | 04/12/2026: `app/backup.py` e `desligar.ps1` implementados e testados (cópia local + OneDrive criptografado, rotação, verificação por restauração). Primeiro backup real feito com `desligar.ps1` e restaurado a partir do OneDrive com as contagens idênticas às do banco. **Pendente:** em produção, agendar e somar ao backup do provedor |
-| 12 | 🟡 Preparação para produção | 04/12/2026: escolhidos Square Cloud + Registro.br + Resend (a Render foi trocada pelo idioma e pela cobrança em reais), **nada contratado**; passo a passo em [DEPLOYMENT.md](DEPLOYMENT.md). Etapa 1 (código) concluída: IP do cliente via `CLIENT_IP_HEADER` com diagnóstico `DIAGNOSTICO_IP`, banco com certificado via `DATABASE_CERT`, `start.py` + `squarecloud.app` + `squarecloud.ignore`, envio pelo Resend. **A confirmar no primeiro envio:** versão do Python da Square Cloud e o cabeçalho do IP. **Pendente:** decisões com o dono (domínio, titular das contas), contratação e as etapas 2 a 6 |
-| 13 | ⏳ Período experimental de sete dias | Sistema em produção com o barbeiro. Ao fim do período, feedback registrado e decisão de continuidade tomada |
+| 12 | ✅ Publicação | 11–12/12/2026: site no ar em `https://pomponios.com.br` (Square Cloud Standard; domínio no Registro.br; DNS na Cloudflare; Resend). `CLIENT_IP_HEADER=CF-Connecting-IP`; `APP_ORIGIN` conferido; teste ponta a ponta pelo domínio feito pelo desenvolvedor. Passo a passo em [DEPLOYMENT.md](DEPLOYMENT.md) |
+| 13 | ⏳ Período experimental de sete dias | Sistema em produção com o barbeiro desde 12/12/2026. Ao fim do período, feedback registrado e decisão de continuidade tomada |
+| 14 | ⏳ Pausa fixa por dia da semana (almoço) | Hoje o almoço (12h30–13h30, seg–sáb) é feito com bloqueios: criados até 30/01/2027 por script em 12/12/2026. **Prazo:** até ~16/01/2027, implementar a pausa fixa no expediente ou rodar um novo lote de bloqueios |
+| 15 | ⏳ Exclusão automática de dados antigos | Apagar contas e histórico sem uso depois de 1 ano, como prometido na política de privacidade |
 
 Nenhuma contratação, publicação ou exclusão de dados acontece sem autorização explícita.
 
@@ -57,9 +59,9 @@ A numeração dos arquivos difere das descrições do briefing:
 - O perfil com a tesoura está em `barbeiro1.jpeg` e aparece em "Cuidado no acabamento".
 - Os dois vídeos usam a extensão original `.mp4.mp4` e são carregados sob demanda.
 
-## 4. Recuperação de senha (pendente antes da produção)
+## 4. Recuperação de senha
 
-O fluxo está pronto (ver [SECURITY.md](SECURITY.md)), com envio pelo Resend implementado em `app/mailer.py`. Falta criar a conta no Resend, verificar o domínio e configurar `RESEND_API_KEY` e `MAIL_FROM` (DEPLOYMENT, Etapa 5).
+O fluxo está pronto (ver [SECURITY.md](SECURITY.md)), com envio pelo Resend em `app/mailer.py`. Em produção desde 12/12/2026 (DEPLOYMENT, Etapa 5).
 
 ## 5. Futuro (fora do MVP)
 
