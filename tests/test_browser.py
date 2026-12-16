@@ -82,6 +82,12 @@ def test_mobile_booking_and_approval(request):
             for video in client.locator("video").all():
                 assert video.get_attribute("preload") == "none"
                 assert video.get_attribute("controls") is not None
+                assert video.get_attribute("muted") is not None
+                # Sem áudio obrigatório: mesmo que alguém tente ligar o som, ele volta a ficar mudo.
+                assert video.evaluate("""video => new Promise(resolve => {
+                    video.addEventListener("volumechange", () => setTimeout(() => resolve(video.muted)), { once: true });
+                    video.muted = false;
+                })""")
                 assert client.request.get(origin + video.get_attribute("poster")).ok
                 assert video.evaluate("""video => new Promise((resolve, reject) => {
                     video.onloadeddata = () => resolve(video.videoHeight > video.videoWidth);

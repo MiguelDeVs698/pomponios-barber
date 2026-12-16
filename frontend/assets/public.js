@@ -39,11 +39,13 @@ export function footer(shop) {
 }
 
 function video(file, label) {
-  return el("figure", { class: "space-video" },
-    el("video", { src: "/assets/videos/" + file + ".mp4.mp4",
-      poster: images + file + "-poster.webp", controls: true, preload: "none",
-      playsinline: true, "aria-label": label }),
-    el("figcaption", {}, label));
+  const player = el("video", { src: "/assets/videos/" + file + ".mp4.mp4",
+    poster: images + file + "-poster.webp", controls: true, preload: "none",
+    muted: true, playsinline: true, "aria-label": label });
+  // Pedido do barbeiro: os vídeos do espaço tocam sempre sem som.
+  player.muted = true;
+  player.addEventListener("volumechange", () => { player.muted = true; });
+  return el("figure", { class: "space-video" }, player, el("figcaption", {}, label));
 }
 
 const shortDays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
