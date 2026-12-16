@@ -18,6 +18,11 @@ Decisão de 04/12/2026: hospedar o site e o banco na **Square Cloud** (empresa b
 
 **Publicado em 11–12/12/2026:** site em `https://pomponios.com.br`. Domínio no Registro.br, no nome do desenvolvedor; DNS na **Cloudflare** (plano grátis, conta do desenvolvedor), porque a Square Cloud pede um CNAME na raiz do domínio, o que o DNS do Registro.br não oferece; Square Cloud Standard; Resend verificado.
 
+**Atualizações de 16/12/2026** (pedidos do barbeiro; pacotes em `C:\dev`):
+- `pomponios-deploy-2026-12-16.zip` (commit `916f402`): vídeos do "Nosso espaço" sempre sem som. Publicado (relatado).
+- `pomponios-deploy-2026-12-16-v3.zip` (commit `1393d33`, inclui o `40cd37c`): no painel, "Abrir conversa no WhatsApp" só aparece em agendamentos confirmados e abre com a mensagem de horário confirmado (data, hora e endereço).
+- Banco de produção: bloqueios de almoço futuros encurtados para 12h30–13h00 com `C:\dev\almoco_13h.cmd` (relatado: deu certo).
+
 ### Custo
 | Item | Valor | Pagamento |
 |---|---:|---|
