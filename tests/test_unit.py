@@ -62,7 +62,7 @@ def test_admin_whatsapp_message_uses_booking_time():
     starts = agenda.local_datetime(date(2030, 1, 17), time(14, 30))
     row = SimpleNamespace(id=1, starts=starts, ends=starts + timedelta(minutes=40), status="confirmado",
                           previous_id=None, items=[], user=SimpleNamespace(name="Cliente", phone="+5583000000000"))
-    expected = ("Olá, o seu horário já foi confirmado por Pomponios barber!!\n"
+    expected = ("Seu horário já foi confirmado com sucesso por Pomponios barber!!\n"
                 "17/01/2030 às 14:30\n"
                 "Local 📍: Rua João Batista maia 107\n"
                 "Obrigado 🙏 🤝☺️")
