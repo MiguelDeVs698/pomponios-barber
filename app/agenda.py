@@ -188,6 +188,10 @@ def booking_data(row, admin=False):
     if admin:
         local = row.starts.astimezone(LOCAL).strftime("%d/%m/%Y às %H:%M")
         result.update(customer=dict(name=row.user.name, phone=row.user.phone),
-                      whatsapp=whatsapp_link(row.user.phone, f"Olá! Aqui é da barbearia. "
-                                                             f"Sobre seu horário em {local}: "))
+                      whatsapp=whatsapp_link(row.user.phone,
+                                             "Olá, o seu horário já foi confirmado por Pomponios barber!!\n"
+                                             f"{local}\n"
+                                             "Local 📍: Rua João Batista maia 107\n"
+                                             "Obrigado 🙏 🤝☺️")
+                      if row.status == "confirmado" else None)
     return result

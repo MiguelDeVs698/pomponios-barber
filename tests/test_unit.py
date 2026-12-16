@@ -58,6 +58,28 @@ def test_whatsapp_link_encodes_message():
     assert whatsapp_link("") is None
 
 
+def test_admin_whatsapp_message_uses_booking_time():
+    starts = agenda.local_datetime(date(2030, 1, 17), time(14, 30))
+    row = SimpleNamespace(id=1, starts=starts, ends=starts + timedelta(minutes=40), status="confirmado",
+                          previous_id=None, items=[], user=SimpleNamespace(name="Cliente", phone="+5583000000000"))
+    expected = ("Olá, o seu horário já foi confirmado por Pomponios barber!!\n"
+                "17/01/2030 às 14:30\n"
+                "Local 📍: Rua João Batista maia 107\n"
+                "Obrigado 🙏 🤝☺️")
+    assert agenda.booking_data(row, admin=True)["whatsapp"] == whatsapp_link("+5583000000000", expected)
+
+
+@pytest.mark.parametrize("status", ["pendente", "recusado", "cancelado", "concluido", "ausente"])
+def test_admin_whatsapp_only_for_confirmed(status):
+    # A mensagem diz "já foi confirmado": o botão só aparece em agendamentos confirmados.
+    starts = agenda.local_datetime(date(2030, 1, 17), time(14, 30))
+    row = SimpleNamespace(id=1, starts=starts, ends=starts + timedelta(minutes=40), status=status,
+                          previous_id=None, items=[], user=SimpleNamespace(name="Cliente", phone="+5583000000000"))
+    data = agenda.booking_data(row, admin=True)
+    assert data["whatsapp"] is None
+    assert data["customer"]["phone"] == "+5583000000000"
+
+
 def test_password_reset_link_uses_configured_origin_and_fragment(monkeypatch):
     from app import mailer
 
