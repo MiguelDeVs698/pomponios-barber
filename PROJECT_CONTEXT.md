@@ -53,7 +53,7 @@ Fora do MVP: ver "Futuro" no [ROADMAP.md](ROADMAP.md).
 
 ### Relatado anteriormente (não reverificado)
 - Validação visual de 320 a 1920 px feita pelo Codex.
-- Expediente das 9h às 21h e janela de D+1 a D+14, conforme [BUSINESS_RULES.md](BUSINESS_RULES.md). O código ainda não foi conferido.
+- Expediente das 9h às 21h e janela do dia atual a D+14, com 2 horas de antecedência para o cliente (desde 17/12/2026), conforme [BUSINESS_RULES.md](BUSINESS_RULES.md). O código ainda não foi conferido.
 
 ### Ausente ou pendente
 - Recuperação de senha por e-mail: implementada e testada em 04/12/2026 (migração `0002`), com envio pelo Resend implementado em 04/12/2026. Em produção fica indisponível até a conta do Resend ser criada e configurada (DEPLOYMENT, Etapa 5). A migração foi aplicada ao banco real em 04/12/2026, depois de backup (`%USERPROFILE%\Backups\pomponios-barber\20261204\pomponios-antes-0002.dump`) e de um ensaio numa cópia restaurada. As contagens de todas as tabelas ficaram idênticas.

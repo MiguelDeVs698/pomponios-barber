@@ -13,7 +13,7 @@ O expediente inicial é diário, das 09h às 21h. A primeira opção é a abertu
 
 ## Reserva e disponibilidade
 
-Clientes podem solicitar de amanhã até D+14 inclusive. O barbeiro pode registrar atendimentos confirmados para um cliente cadastrado em qualquer horário futuro dentro do expediente, inclusive no dia atual. A criação manual tolera horários fora da grade. A API recalcula os totais com o catálogo ativo e verifica o intervalo inteiro, do início incluído ao término excluído. Bloqueios e alterações de expediente que conflitam com pedidos ou atendimentos futuros retornam os identificadores para resolução explícita no painel.
+Clientes podem solicitar do dia atual até D+14 inclusive, sempre com pelo menos 2 horas de antecedência do início (mudança pedida pelo barbeiro em 17/12/2026; antes era de amanhã até D+14). O barbeiro pode registrar atendimentos confirmados para um cliente cadastrado em qualquer horário futuro dentro do expediente, inclusive no dia atual. A criação manual tolera horários fora da grade. A API recalcula os totais com o catálogo ativo e verifica o intervalo inteiro, do início incluído ao término excluído. Bloqueios e alterações de expediente que conflitam com pedidos ou atendimentos futuros retornam os identificadores para resolução explícita no painel.
 
 | Estado | Destinos permitidos |
 |---|---|

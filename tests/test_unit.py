@@ -29,8 +29,9 @@ def test_fortaleza_day_and_booking_window(monkeypatch):
     today = date(2030, 1, 1)
     assert agenda.local_date() == today
     agenda.check_day(today, manual=True)
+    agenda.check_day(today)
     agenda.check_day(today + timedelta(days=14))
-    for day in (today, today + timedelta(days=15)):
+    for day in (today - timedelta(days=1), today + timedelta(days=15)):
         with pytest.raises(HTTPException):
             agenda.check_day(day)
 

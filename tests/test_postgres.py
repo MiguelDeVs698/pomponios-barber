@@ -96,7 +96,7 @@ def test_booking_and_notifications(clients):
 
 
 @pytest.mark.parametrize("start,offset,expected", [
-    ("10:00", 0, 422), ("10:00", 15, 422), ("08:55", 1, 409),
+    ("10:00", -1, 422), ("10:00", 15, 422), ("08:55", 1, 409),
     ("20:20", 1, 409), ("10:03", 1, 422),
 ])
 def test_booking_window(clients, start, offset, expected):
@@ -225,6 +225,25 @@ def test_same_day_admin_and_cleanup_after_completion(clients, monkeypatch):
     assert status(admin, booking.json()["id"], "concluido").status_code == 200
     assert admin.post("/api/admin/bookings", json={**manual, "start": "10:10"}).status_code == 409
     assert admin.post("/api/admin/bookings", json={**manual, "start": "10:12"}).status_code == 201
+
+
+def test_same_day_customer_needs_two_hours_notice(clients, monkeypatch):
+    from datetime import datetime, time
+
+    from app import agenda
+
+    client, admin = clients
+    enter(client)
+    today = local_date()
+    monkeypatch.setattr(agenda, "now", lambda: datetime.combine(today, time(10), agenda.LOCAL))
+    slots = client.post(f"/api/availability/{today.isoformat()}", json={"service_ids": [4]}).json()["slots"]
+    assert slots[0] == "12:00" and "11:55" not in slots
+    request = dict(day=today.isoformat(), service_ids=[4])
+    assert client.post("/api/bookings", json={**request, "start": "11:55"}).status_code == 409
+    assert client.post("/api/bookings", json={**request, "start": "12:00"}).status_code == 201
+    me = client.get("/api/auth/me").json()["id"]
+    manual = dict(day=today.isoformat(), start="10:30", service_ids=[4], customer_id=me)
+    assert admin.post("/api/admin/bookings", json=manual).status_code == 201
 
 
 def test_refusal_releases_slot(clients):

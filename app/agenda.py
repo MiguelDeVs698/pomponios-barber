@@ -15,6 +15,8 @@ TRANSITIONS = {
     "pendente": {"confirmado", "recusado", "cancelado"},
     "confirmado": {"cancelado", "concluido", "ausente"},
 }
+# Antecedência mínima para pedidos feitos pelo cliente; o barbeiro, no lançamento manual, não tem esse limite.
+NOTICE = timedelta(hours=2)
 
 
 def local_date():
@@ -27,7 +29,7 @@ def local_datetime(day, clock):
 
 def check_day(day, manual=False):
     today = local_date()
-    if day < today or (not manual and (day == today or day > today + timedelta(days=14))):
+    if day < today or (not manual and day > today + timedelta(days=14)):
         raise HTTPException(422, "Escolha uma data dentro do período permitido.")
 
 
@@ -83,7 +85,7 @@ def available_slots(db, day, items, manual=False):
     current = opening
     while current + duration <= closing:
         end = current + duration + gap
-        if current > stamp and not any(overlap(current, end, a, b) for a, b in busy):
+        if (current > stamp if manual else current >= stamp + NOTICE) and not any(overlap(current, end, a, b) for a, b in busy):
             slots.append(current.strftime("%H:%M"))
         current += timedelta(minutes=shop.step)
     return slots
@@ -114,6 +116,8 @@ def create_booking(db, actor, body, customer, original=None, *, manual=False):
     opening, closing = bounds(body.day, hours)
     if starts <= now() or starts < opening or ends > closing:
         raise HTTPException(409, "Horário fora do expediente disponível.")
+    if not manual and starts < now() + NOTICE:
+        raise HTTPException(409, "Pelo site, os horários precisam ser pedidos com pelo menos 2 horas de antecedência.")
     if not manual and (starts - opening).total_seconds() % (shop.step * 60):
         raise HTTPException(422, "Escolha um horário oferecido na agenda.")
     if reservations(db, starts, occupied_until):

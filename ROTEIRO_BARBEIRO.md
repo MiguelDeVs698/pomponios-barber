@@ -83,8 +83,8 @@ Antes da primeira pergunta, o Claude confere em [BUSINESS_RULES.md](BUSINESS_RUL
 ## Bloco D. Regras de agendamento
 
 **D1. O cliente pode marcar com quanta antecedência?**
-- Hoje: de amanhã até 14 dias para frente. Não dá para marcar para o mesmo dia pelo site.
-- Se ele ficar confuso: "Hoje o cliente escolhe um dia entre amanhã e daqui a duas semanas. Você prefere assim, ou quer permitir marcar para hoje mesmo, ou abrir mais dias?"
+- Hoje (desde 17/12/2026): do dia atual até 14 dias para frente, com pelo menos 2 horas de antecedência.
+- Se ele ficar confuso: "Hoje o cliente escolhe um dia entre hoje e daqui a duas semanas, sempre pelo menos 2 horas antes do horário. Você prefere assim, ou quer mudar a antecedência ou abrir mais dias?"
 
 **D2. Você quer aprovar cada pedido antes de confirmar?**
 - Hoje: sim. Todo pedido chega como "pendente" e só vira "confirmado" quando você aprova no painel. Enquanto isso, o horário fica reservado e o pedido não vence sozinho.

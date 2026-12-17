@@ -17,7 +17,7 @@ export function bookingForm({ shop, services, original, manual, saved }) {
       el("input", { type: "checkbox", name: "service_ids", value: item.id }),
       el("span", {}, el("strong", {}, item.nome),
         el("small", {}, money(item.preco) + " · " + item.duracao + " min")))));
-  const date = input(manual || original ? "Data" : "2. Escolha a data", "day", "date", { min: manual ? today : plusDays(today, 1),
+  const date = input(manual || original ? "Data" : "2. Escolha a data", "day", "date", { min: today,
     max: manual ? null : plusDays(today, 14) });
   const localTime = manual && input("Horário", "start", "time");
   const customerSearch = manual && input("Busque o cliente pelo nome", "query", "search",
