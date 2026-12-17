@@ -23,6 +23,9 @@ Decisão de 04/12/2026: hospedar o site e o banco na **Square Cloud** (empresa b
 - `pomponios-deploy-2026-12-16-v3.zip` (commit `1393d33`, inclui o `40cd37c`): no painel, "Abrir conversa no WhatsApp" só aparece em agendamentos confirmados e abre com a mensagem de horário confirmado (data, hora e endereço).
 - Banco de produção: bloqueios de almoço futuros encurtados para 12h30–13h00 com `C:\dev\almoco_13h.cmd` (relatado: deu certo).
 
+**Atualização de 17/12/2026** (pedido do barbeiro; pacote em `C:\dev`):
+- `pomponios-deploy-2026-12-17.zip` (commit `f81afb7`): o cliente pode agendar do dia atual até D+14, com pelo menos 2 horas de antecedência; o lançamento manual do barbeiro continua sem esse limite. Publicado (relatado).
+
 ### Custo
 | Item | Valor | Pagamento |
 |---|---:|---|
